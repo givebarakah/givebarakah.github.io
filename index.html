@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Barakah: an example prototype of a giving app that puts recurring donations to several charities into one plan.">
+<title>Barakah – one giving plan for many charities</title>
+<style>
+:root{--ink:#17201f;--muted:#55605e;--line:#e4e8e6;--bg:#f6f7f5;--card:#fff;--brand:#0f5c55;--brand2:#e8f2f0;--warn-bg:#fff4d6;--warn-ink:#5c4400;--danger:#a3261b;--danger-bg:#fdecea}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e9ecea;color:var(--ink);font-size:15px}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
+.demo{background:var(--warn-bg);color:var(--warn-ink);font-size:12px;padding:8px 16px;text-align:center}
+main{flex:1;padding-bottom:88px}
+h1{margin:0;font-size:24px}
+h2{margin:0;font-size:18px}
+.top{padding:18px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sub{margin:4px 0 0;color:var(--muted);font-size:13px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:0 16px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.totals .k{font-size:12px;color:var(--muted)}
+.totals .v{font-size:28px;font-weight:700}
+.totals .v.next{color:var(--brand)}
+.totals .s{font-size:12px;color:var(--muted)}
+.totals>div+div{border-left:1px solid var(--line);padding-left:12px}
+.bar{height:10px;border-radius:6px;background:#edf0ee;overflow:hidden;display:flex;margin-top:8px}
+.bar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px;vertical-align:-1px}
+.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--brand);background:#fff;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.btn.danger.primary{background:var(--danger);color:#fff}
+.btn.block{width:100%}
+.btn.small{min-height:36px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:8px 0;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7cc4bc;outline-offset:2px}
+.notice{margin:0 16px 12px;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45}
+.notice.info{background:var(--brand2);color:#0b4741}
+.notice.warn{background:var(--warn-bg);color:var(--warn-ink)}
+.notice.danger{background:var(--danger-bg);color:var(--danger)}
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:#eaf3f1;color:var(--brand);margin:6px 4px 0 0}
+.tag.paused{background:#f1f1ef;color:#55605e}
+.z-scholar{background:#e7f4ea;color:#1c5a2c}
+.z-accepts{background:#eef1fb;color:#2c3f8f}
+.z-none{background:#f1f1ef;color:#55605e}
+.t-Zakat{background:#e7f4ea;color:#1c5a2c}
+.t-Sadaqah{background:#fdf0e3;color:#7a4510}
+/* nav */
+nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:68px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
+nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted);text-decoration:none;font-weight:500}
+nav.tabs a svg{width:22px;height:22px}
+nav.tabs a[aria-current="page"]{color:var(--brand);font-weight:700}
+/* find */
+.search{margin:4px 16px 0}
+.search input,.field input,.field select{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px}
+.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
+.count{padding:6px 16px;font-size:12px;color:var(--muted)}
+ul.list{list-style:none;margin:0;padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+.row{text-decoration:none;background:var(--card);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;font:inherit;color:inherit}
+.row:hover{border-color:var(--line)}
+.thumb{flex:none;width:72px;height:48px;border-radius:8px;background:#dfe7e5 center/cover no-repeat;position:relative}
+.thumb.play::after{content:"";position:absolute;left:50%;top:50%;border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;transform:translate(-35%,-50%);filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
+.rname{font-weight:600;font-size:15px;display:block}
+.rmeta{font-size:12px;color:var(--muted);display:block;margin-top:2px}
+/* profile */
+.video{margin:4px 16px 0;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0d1413 center/cover no-repeat;position:relative}
+.video .play{position:absolute;inset:0;width:100%;border:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.55));color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.playicon{width:64px;height:64px;border-radius:32px;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center}
+.playicon::before{content:"";border-left:20px solid var(--brand);border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}
+.video .play span{font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6);padding:0 12px;text-align:center}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vnote{margin:6px 16px 0;font-size:12px;color:var(--muted)}
+.vnote a,.links a,.zbox a{color:var(--brand);font-weight:600}
+.pbody{padding:14px 16px 8px;display:flex;flex-direction:column;gap:12px}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fact{background:#fff;border-radius:12px;padding:10px 12px}
+.fact b{display:block;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.fact span{font-size:14px;font-weight:600}
+.desc{font-size:15px;line-height:1.5;margin:0}
+.links{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+.zbox{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4}
+.zbox a{color:inherit}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.opt{height:44px;min-width:56px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
+.opt[aria-pressed="true"]{border:2px solid var(--brand);color:var(--brand)}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.lbl{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.hint{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:600}
+.money{position:relative}
+.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.money input{padding-left:28px}
+/* giving */
+.alloc{background:#fff;border-radius:14px;padding:12px 14px;margin:0 16px 8px;display:flex;flex-direction:column;gap:8px}
+.alloc.is-paused{background:#fafbfa;border:1px dashed #c9d0cd}
+.alloc .amt{font-size:18px;font-weight:700;min-width:44px;text-align:right}
+.alloc.is-paused .name,.alloc.is-paused .amt{color:var(--muted)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+/* switch */
+.switch{width:52px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
+.switch span{width:44px;height:26px;border-radius:13px;background:#b9c2c0;display:flex;align-items:center;padding:3px}
+.switch span i{width:20px;height:20px;border-radius:10px;background:#fff;display:block;transition:transform .15s}
+.switch[aria-checked="true"] span{background:var(--brand)}
+.switch[aria-checked="true"] span i{transform:translateX(18px)}
+/* activity */
+.coll{background:#fff;border-radius:14px;margin:0 16px 10px;padding:12px 14px}
+.coll summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:44px;font-weight:600}
+.coll ul{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.coll li{display:flex;justify-content:space-between;gap:8px}
+.coll li.skip{color:var(--muted)}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(15,20,25,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:14px 20px 24px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.sheet .grab{width:40px;height:4px;border-radius:2px;background:#cfd5e2;align-self:center}
+.sheet h2{font-size:19px}
+.prev{background:#f3f7f6;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.prev div{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.prev b.chg{color:var(--brand)}
+.radio{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:14px;cursor:pointer}
+.radio:has(input:checked){border:2px solid var(--brand)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* toast */
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#17201f;color:#fff;padding:8px 8px 8px 16px;border-radius:12px;font-size:14px;display:none;align-items:center;gap:8px;z-index:30;max-width:92vw}
+.toast.show{display:flex}
+.toast button{background:none;border:0;color:#9fe3d9;font:inherit;font-weight:700;min-height:36px;padding:0 10px;cursor:pointer}
+details.shariah{background:#fff;border-radius:12px;padding:0 14px;margin:0 16px 12px}
+details.shariah summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px;color:var(--brand);cursor:pointer}
+details.shariah ul{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:6px}
+details.shariah .hint{padding-bottom:12px}
+.empty{text-align:center;padding:24px 16px;color:var(--muted)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.progress{height:8px;border-radius:4px;background:#edf0ee;overflow:hidden;margin-top:8px}
+.progress span{display:block;height:100%;background:#2f8a4a}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="demo" role="note">Example prototype, not the final product. No real money is taken or sent. Charities are shown as examples; no partnership is implied.</div>
+  <main id="main" tabindex="-1"></main>
+  <nav class="tabs" aria-label="Main">
+    <a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
+    <a href="#find" data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Find</a>
+    <a href="#giving" data-tab="giving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>My giving</a>
+    <a href="#activity" data-tab="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</a>
+    <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.1-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2.1 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9c.6.5 1.3.9 2.1 1.2L10 21h4l.5-2.6c.8-.3 1.5-.7 2.1-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Settings</a>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
+<div id="sheetHost"></div>
+
+<script>
+/* ======================= Charity data (verified Dec 2026) ======================= */
+const CHARITIES = [
+  {id:"tcf", name:"The Citizens Foundation (UK)", number:"1087864", region:"Pakistan", cause:"Education",
+   desc:"Raises money for The Citizens Foundation, which runs more than 2,000 low-cost school units for children from Pakistan's poorest urban and rural communities. Its schools are staffed by women teachers and principals.",
+   site:"https://www.tcf-uk.org", zakat:{"status": "scholar", "note": "Shariah adviser certifies its Zakat process (wakala model, for pupils' education).", "url": "https://www.tcf-uk.org/?p=178905"}, video:{type:"yt", id:"ZgHLmo5wnH0", title:"The Citizens Foundation – Introduction"}},
+  {id:"edhi", name:"Edhi International Foundation UK", number:"1015408", region:"Pakistan", cause:"Health & welfare",
+   desc:"Collects donations in the UK for the Edhi Foundation in Pakistan, which runs ambulances, maternity homes, free kitchens, orphanages and homes for older people.",
+   site:"https://www.edhiuk.org", zakat:{"status": "accepts", "note": "Accepts Zakat; we could not find a published scholar-reviewed policy.", "url": null}, video:{type:"ytlist", id:"UUOJ25IdnQQJNw9c_wNLOppg", title:"Latest videos from the Edhi Foundation"}},
+  {id:"read", name:"READ Foundation", number:"1160256", region:"Pakistan", cause:"Education",
+   desc:"Rural Education And Development: builds and runs schools in poor rural areas, mainly in Pakistan and Azad Kashmir, and pays for orphaned children to go to school.",
+   site:"https://readfoundation.org.uk", zakat:{"status": "scholar", "note": "Zakat fund reviewed by Alhamd Shariah Advisory (2025).", "url": "https://readfoundation.org/wp-content/uploads/2026/02/Shariah-Report-For-READ-FOUNDATION-2026.pdf"}, video:{type:"yt", id:"bl60HoPzYCE", title:"READ Foundation – Transforming Lives Through Education"}},
+  {id:"akhuwat", name:"Akhuwat (UK) Trust", number:"1136317", region:"Pakistan", cause:"Poverty",
+   desc:"Supports Akhuwat in Pakistan, which gives interest-free small loans so families can start or grow a business and work their way out of poverty.",
+   site:"https://akhuwatuk.org", zakat:{"status": "accepts", "note": "Accepts Zakat and Sadaqah for interest-free (Qarz-e-Hasna) loans; we could not find a published scholar-reviewed Zakat policy.", "url": "https://akhuwatuk.org"}, video:{type:"yt", id:"TrzvzewBf34", title:"The Story of Akhuwat and Dr Amjad Saqib", thirdParty:true}},
+  {id:"brac", name:"BRAC Europe (formerly BRAC UK)", number:"1115482", region:"Bangladesh", cause:"Poverty",
+   desc:"The UK and European arm of BRAC, founded in Bangladesh in 1972. Known for its 'Graduation' programme, which helps the poorest families build a steady income.",
+   site:"https://bracuk.net", zakat:{"status": "none", "note": "No Zakat policy found. Give as Sadaqah only.", "url": null}, video:{type:"yt", id:"Za6-KyAg21Q", title:"The graduation approach: ending ultra poverty"}},
+  {id:"friendship", name:"Friendship International UK", number:"1189960", region:"Bangladesh", cause:"Health & education",
+   desc:"Supports Friendship in Bangladesh, which runs floating hospitals, schools and disaster help for remote river-island communities.",
+   site:"https://friendship.ngo/uk/", zakat:{"status": "none", "note": "No Zakat policy found. Give as Sadaqah only.", "url": null}, video:{type:"yt", id:"NErNM-3CVP0", title:"Runa Khan on Friendship's work"}},
+  {id:"muslimaid", name:"Muslim Aid", number:"1176462", region:"Bangladesh", cause:"Relief & development",
+   desc:"A UK relief and development charity working since 1985. Its Bangladesh office, opened after the 1991 cyclone, runs community hospitals and projects that help villages prepare for floods and storms.",
+   site:"https://www.muslimaid.org", zakat:{"status": "scholar", "note": "Zakat policy approved by scholars of the Islamic Council of Europe.", "url": "https://muslimaid.org/appeals/zakat"}, video:{type:"yt", id:"RCCcwCcEvac", title:"An Introduction to Muslim Aid"}},
+  {id:"brt", name:"Bangladesh Regeneration Trust UK", number:"1137016", region:"Bangladesh", cause:"Education & livelihoods",
+   desc:"A small London-based charity, first set up for Biswanath in Sylhet. Funds education, livelihood support and health projects in parts of Bangladesh, and community work in London.",
+   site:"https://www.brt-uk.org", zakat:{"status": "none", "note": "No Zakat policy found. Give as Sadaqah only.", "url": null}, video:null},
+  {id:"map", name:"Medical Aid for Palestinians", number:"1045315", region:"Middle East", cause:"Health",
+   desc:"Works for the health and dignity of Palestinians in Gaza, the West Bank and Lebanon, supporting local health workers, hospitals and emergency care.",
+   site:"https://www.map.org.uk", zakat:{"status": "accepts", "note": "Accepts Zakat for medicines and medical supplies under its 100% Zakat policy.", "url": "https://map.org.uk/ways-to-give/donate-zakat"}, video:{type:"vimeo", id:"66723992", title:"Safe Delivery Programme (Gaza)"}},
+  {id:"afh", name:"Action For Humanity (Syria Relief)", number:"1154881", region:"Middle East", cause:"Relief & health",
+   desc:"Started in 2011 by UK-based Syrian doctors as Syria Relief. Runs medical, education, food and shelter projects in Syria and other crisis areas.",
+   site:"https://actionforhumanity.org", zakat:{"status": "scholar", "note": "Uses a Zakat policy adopted from Islamic Relief's scholar-reviewed policy.", "url": "https://actionforhumanity.org/zakat"}, video:{type:"yt", id:"Gv54vGmwKAA", title:"We are Action For Humanity"}},
+  {id:"hihfad", name:"Hand in Hand for Aid and Development", number:"1176805", region:"Middle East", cause:"Relief & recovery",
+   desc:"Founded by two British-born Syrians. Provides medical care, clean water and sanitation, and rebuilding projects inside Syria.",
+   site:"https://hihfad.org", zakat:{"status": "none", "note": "Zakat policy not confirmed. Give as Sadaqah only for now.", "url": null}, video:{type:"yt", id:"16pvpzJb7xA", title:"Recovery and rebuilding projects in Syria"}},
+  {id:"humanappeal", name:"Human Appeal", number:"1154288", region:"Middle East", cause:"Relief & development",
+   desc:"Began in a flat in Manchester and now delivers emergency aid and long-term projects in places including Syria, Yemen, Palestine and Pakistan.",
+   site:"https://humanappeal.org.uk", zakat:{"status": "scholar", "note": "Scholar-verified Zakat policy; 100% of Zakat reaches the cause, with Gift Aid.", "url": "https://humanappeal.org.uk/appeals/zakat"}, video:{type:"yt", id:"vAsRAZSEepg", title:"30 years of changing lives"}},
+  {id:"ir", name:"Islamic Relief Worldwide", number:"328158", region:"UK & worldwide", cause:"Relief & development",
+   desc:"Founded in Birmingham in 1984. Responds to disasters and runs long-term work on water, education, health and income in around 40 countries.",
+   site:"https://www.islamic-relief.org.uk", zakat:{"status": "scholar", "note": "Zakat policy ratified by an independent Zakat Advisory Board of scholars.", "url": "https://islamic-relief.org/zakat-policy/"}, video:{type:"yt", id:"UGwRNlk9vcQ", title:"Who We Are – Islamic Relief"}},
+  {id:"muslimhands", name:"Muslim Hands", number:"1105056", region:"UK & worldwide", cause:"Relief & development",
+   desc:"A Nottingham-based charity set up in 1993. Works on emergency appeals, water wells, orphan support, schools and health care in over 30 countries.",
+   site:"https://muslimhands.org.uk", zakat:{"status": "scholar", "note": "Scholar-approved Zakat policy; Zakat is ring-fenced for eligible projects.", "url": "https://muslimhands.org.uk/zakat"}, video:{type:"ytlist", id:"UUYLIJ3PJcJSO11eQxAMfmtA", title:"Latest videos from Muslim Hands"}},
+  {id:"uwt", name:"Ummah Welfare Trust", number:"1000851", region:"UK & worldwide", cause:"Relief & development",
+   desc:"Registered as Amanat Charity Trust. Provides food, water, shelter, healthcare and education for families in need in many countries.",
+   site:"https://uwt.org", zakat:{"status": "accepts", "note": "Keeps Zakat, Sadaqah and Lillah funds separate, with a 100% donation policy.", "url": "https://uwt.org/about-us/"}, video:{type:"yt", id:"Kr_kG-1ZBuc", title:"Ummah Welfare Trust relief efforts"}},
+  {id:"nzf", name:"National Zakat Foundation", number:"1153719", region:"UK & worldwide", cause:"Poverty (UK)",
+   desc:"Collects Zakat from Muslims in the UK and gives it to Muslims in hardship here in the UK, as grants for essentials, housing, work and education.",
+   site:"https://nzf.org.uk", zakat:{"status": "scholar", "note": "Zakat policy certified by the Islamic Shari'a Council and the Centre for Religious Rulings & Mediation. Given to Muslims in the UK.", "url": "https://nzf.org.uk/about-nzf/policies/"}, video:{type:"yt", id:"TUhULFuB6dU", title:"Zakat in the UK – National Zakat Foundation"}}
+];
+
+/* ======================= State ======================= */
+const KEY = "kindly.v1"; /* storage key kept so saved plans still load */
+const REGIONS = ["All","Accepts Zakat","Education","Health","Poverty","Emergency relief"];
+const CAUSE_MATCH = {"Education":/educat/i, "Health":/health/i, "Poverty":/poverty|livelihood/i, "Emergency relief":/relief/i};
+const ZLABEL = {scholar:"Zakat: scholar-reviewed policy", accepts:"Accepts Zakat", none:"Sadaqah only"};
+const byId = id => CHARITIES.find(c => c.id === id);
+const pad = n => String(n).padStart(2,"0");
+const iso = d => d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parse = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const nice = s => parse(s).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const addMonth = s => { const d = parse(s); return iso(new Date(d.getFullYear(), d.getMonth()+1, d.getDate())); };
+function firstCollection(day){ const t = new Date(); let d = new Date(t.getFullYear(), t.getMonth(), day); if (d <= t) d = new Date(t.getFullYear(), t.getMonth()+1, day); return iso(d); }
+function fresh(){ return { plan:{}, order:[], planPaused:false, limit:25, day:1, nextDate:firstCollection(1), activity:[], ended:null, zakatDue:0, zakatStart:iso(new Date()) }; }
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+
+/* ======================= Maths ======================= */
+function totals(plan = S.plan, planPaused = S.planPaused){
+  let saved=0, next=0, zak=0, sad=0, pausedSum=0, pausedN=0, n=0;
+  for (const id in plan){ const g = plan[id]; n++; saved += g.amt;
+    const on = !planPaused && !g.paused;
+    if (on){ next += g.amt; g.type==="Zakat" ? zak += g.amt : sad += g.amt; } else { pausedSum += g.amt; pausedN++; } }
+  return {saved, next, zak, sad, pausedSum, pausedN, n};
+}
+const money = n => "£" + n;
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* ======================= Helpers ======================= */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const thumbFor = v => v && v.type === "yt" ? "https://i.ytimg.com/vi/" + v.id + "/hqdefault.jpg" : "";
+const embedFor = v => v.type === "yt" ? "https://www.youtube-nocookie.com/embed/" + v.id + "?autoplay=1&rel=0"
+  : v.type === "ytlist" ? "https://www.youtube-nocookie.com/embed/videoseries?list=" + v.id + "&autoplay=1&rel=0"
+  : "https://player.vimeo.com/video/" + v.id + "?autoplay=1&dnt=1";
+const watchFor = v => v.type === "yt" ? "https://www.youtube.com/watch?v=" + v.id : v.type === "ytlist" ? "https://www.youtube.com/playlist?list=" + v.id : "https://vimeo.com/" + v.id;
+const registerUrl = n => "https://register-of-charities.charitycommission.gov.uk/en/charity-search/?p_p_id=uk_gov_ccew_onereg_charitydetails_web_portlet_CharityDetailsPortlet&p_p_lifecycle=0&p_p_state=maximized&p_p_mode=view&_uk_gov_ccew_onereg_charitydetails_web_portlet_CharityDetailsPortlet_regId=" + n;
+
+let toastTimer;
+function toast(msg, actLabel, act){
+  $("#toastMsg").textContent = msg; const b = $("#toastAct");
+  if (actLabel){ b.hidden = false; b.textContent = actLabel; b.onclick = () => { hideToast(); act(); }; } else b.hidden = true;
+  $("#toast").classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, actLabel ? 7000 : 3000);
+}
+function hideToast(){ $("#toast").classList.remove("show"); }
+
+/* Preview sheet: every change shows its money effect before it is saved */
+function previewRows(before, after){
+  const r = [["Next collection", before.next, after.next], ["Saved plan", before.saved, after.saved]];
+  if (before.zak !== after.zak || after.zak) r.push(["Zakat in next collection", before.zak, after.zak]);
+  return r.map(([k,a,b]) => `<div><span>${k}</span><span>${a===b ? `<b>${money(a)}</b> <span class="hint" style="display:inline">(no change)</span>` : `${money(a)} → <b class="chg">${money(b)}</b>`}</span></div>`).join("");
+}
+let lastFocus;
+function sheet({title, html, confirm, confirmClass="primary", onConfirm, onMount, cancel="Cancel"}){
+  lastFocus = document.activeElement;
+  $("#sheetHost").innerHTML = `<div class="scrim" id="scrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
+    <div class="grab" aria-hidden="true"></div><h2 id="shTitle" tabindex="-1">${title}</h2>${html}
+    <div class="two"><button class="btn" id="shCancel">${cancel}</button>${confirm ? `<button class="btn ${confirmClass}" id="shOk">${confirm}</button>` : ""}</div></div></div>`;
+  const close = () => { $("#sheetHost").innerHTML = ""; document.removeEventListener("keydown", onKey); if (lastFocus && document.body.contains(lastFocus)) lastFocus.focus(); };
+  const onKey = e => { if (e.key === "Escape") close();
+    if (e.key === "Tab"){ const f = [...document.querySelectorAll(".sheet button:not([disabled]), .sheet input, .sheet a, .sheet select")]; if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length-1].focus(); } else if (!e.shiftKey && document.activeElement === f[f.length-1]){ e.preventDefault(); f[0].focus(); } } };
+  document.addEventListener("keydown", onKey);
+  $("#scrim").onclick = e => { if (e.target.id === "scrim") close(); };
+  $("#shCancel").onclick = close;
+  if (confirm) $("#shOk").onclick = () => { if (onConfirm() !== false) close(); };
+  if (onMount) onMount(close);
+  $("#shTitle").focus();
+}
+
+/* ======================= Router ======================= */
+let findRegion = "All", findQuery = "";
+function route(){
+  const [view, arg] = (location.hash.slice(1) || "overview").split("/");
+  document.querySelectorAll("nav.tabs a").forEach(a => a.toggleAttribute("aria-current", false));
+  const tab = view === "charity" ? "find" : view; const cur = document.querySelector(`nav.tabs a[data-tab="${tab}"]`); if (cur) cur.setAttribute("aria-current","page");
+  ({overview, find, charity:()=>charity(arg), giving, activity, settings}[view] || overview)();
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", () => { route(); $("#main").focus({preventScroll:true}); });
+function rerender(){ save(); route(); }
+
+/* ======================= Overview ======================= */
+function overview(){
+  const t = totals(); const pct = v => Math.min(100, Math.round(v / Math.max(S.limit, t.saved) * 100));
+  const ended = S.ended && !t.n;
+  const zPaid = S.activity.filter(a => a.date >= S.zakatStart).reduce((s,a) => s + a.zak, 0);
+  $("#main").innerHTML = `
+  <div class="top"><div><h1>Assalamu alaikum</h1><p class="sub"><b style="color:var(--brand)">Barakah</b> · your giving plan at a glance</p></div></div>
+  ${ended ? `<div class="notice info">You ended your plan on ${nice(S.ended.date)}. Nothing more will be collected. <button class="link" id="restore">Restore my plan</button></div>` : ""}
+  ${!t.n && !ended ? `<div class="card"><h2>Start your giving plan</h2><p class="sub" style="margin-bottom:12px">Pick a few charities and choose a small monthly amount for each. You can pause, change or stop any of them at any time.</p>
+      <a class="btn primary block" href="#find">Find charities</a>
+      <button class="btn block" id="example" style="margin-top:8px">Try the example plan (10 charities × £2)</button></div>` : ""}
+  ${t.n ? `<div class="card">
+    <div class="totals">
+      <div><div class="k">Saved plan</div><div class="v">${money(t.saved)}</div><div class="s">${t.n} ${t.n===1?"charity":"charities"}</div></div>
+      <div><div class="k">Next collection · ${nice(S.nextDate)}</div><div class="v next">${money(t.next)}</div><div class="s">${S.planPaused ? "Whole plan paused" : t.pausedN ? `${t.pausedN} paused (−${money(t.pausedSum)})` : "Nothing paused"}</div></div>
+    </div>
+    <div class="bar" role="img" aria-label="Next collection ${money(t.next)}, paused ${money(t.pausedSum)}, limit ${money(S.limit)}">
+      <span style="width:${pct(t.next)}%;background:var(--brand)"></span>
+      <span style="width:${pct(t.pausedSum)}%;background:repeating-linear-gradient(45deg,#b9c9c5 0 5px,#dde7e4 5px 10px)"></span></div>
+    <div class="legend"><span><i class="dot" style="background:var(--brand)"></i>Collected ${money(t.next)}</span><span><i class="dot" style="background:#b9c9c5"></i>Paused ${money(t.pausedSum)}</span><span>Limit ${money(S.limit)} · ${money(Math.max(0,S.limit - t.saved))} left</span></div>
+    <div class="legend"><span><i class="dot" style="background:#fdf0e3;border:1px solid #e0b98f"></i>Sadaqah ${money(t.sad)}</span><span><i class="dot" style="background:#e7f4ea;border:1px solid #8cc79b"></i>Zakat ${money(t.zak)}</span></div>
+  </div>
+  <div class="card row-between"><div><b>${S.planPaused ? "Your whole plan is paused" : "Simulate this month"}</b><p class="hint">${S.planPaused ? "Nothing will be collected until you resume." : "Run the next collection to see what would be taken."}</p></div>
+    <button class="btn primary small" id="simulate">Run ${nice(S.nextDate).replace(/ \d{4}$/,"")}</button></div>` : ""}
+  ${S.zakatDue ? `<div class="card"><div class="row-between"><b>Zakat this year</b><span>${money(zPaid)} of ${money(S.zakatDue)}</span></div>
+    <div class="progress" role="img" aria-label="Zakat paid ${money(zPaid)} of ${money(S.zakatDue)}"><span style="width:${Math.min(100, zPaid / S.zakatDue * 100)}%"></span></div>
+    <p class="hint" style="margin-top:6px">Counted from simulated collections since ${nice(S.zakatStart)}.</p></div>` : ""}
+  ${shariahPanel()}
+  <div class="notice info">Barakah is a university prototype. No bank details are asked for and nothing leaves this device.</div>`;
+  const ex = $("#example"); if (ex) ex.onclick = () => { S.plan = {}; S.order = [];
+    CHARITIES.slice(0,10).forEach(c => { S.plan[c.id] = {amt:2, type:"Sadaqah", paused:false}; S.order.push(c.id); });
+    S.ended = null; rerender(); toast("Example plan added: 10 charities at £2 each"); };
+  const r = $("#restore"); if (r) r.onclick = restorePlan;
+  const sim = $("#simulate"); if (sim) sim.onclick = simulate;
+}
+function shariahPanel(){ return `<details class="shariah"><summary>How Barakah keeps your giving Shariah-compliant</summary><ul>
+  <li><b>Zakat and Sadaqah are kept apart.</b> You choose the type for each gift, and Zakat is totalled separately.</li>
+  <li><b>Zakat only goes where it can be accepted.</b> The Zakat option appears only for charities that publish a Zakat policy; scholar-reviewed ones are marked.</li>
+  <li><b>No fees from Zakat.</b> Barakah charges no fees. In a live version any processing cost would be added on top, never taken from Zakat.</li>
+  <li><b>No interest (riba).</b> Barakah does not lend, charge or earn interest. A live version would use non-interest-bearing accounts and pay charities promptly.</li>
+  <li><b>Zakat stays your obligation.</b> Many scholars allow monthly Zakat if the full amount is paid within your Zakat year. Pausing a Zakat gift does not reduce what you owe.</li>
+  <li><b>Honest and pressure-free.</b> No prize draws, and leaving is as easy as joining.</li></ul>
+  <p class="hint">Barakah is a student prototype, not a Shariah authority. Please check with a scholar you trust and read each charity's Zakat policy.</p></details>`; }
+
+/* ======================= Find ======================= */
+function find(){
+  $("#main").innerHTML = `
+  <div class="top"><div><h1>Find charities</h1><p class="sub">16 UK-registered charities. Tap one to watch what they do.</p></div></div>
+  <div class="search"><label class="sr" for="q">Search charities</label><input id="q" type="search" placeholder="Search by name, cause or number" value="${esc(findQuery)}" autocomplete="off"></div>
+  <div class="chips" role="group" aria-label="Filter by cause">${REGIONS.map(r => `<button class="chip" data-r="${esc(r)}" aria-pressed="${r===findRegion}">${esc(r)}</button>`).join("")}</div>
+  <div class="count" id="count" aria-live="polite"></div><ul class="list" id="list"></ul>`;
+  const draw = () => {
+    const q = findQuery.trim().toLowerCase();
+    const items = CHARITIES.filter(c => (findRegion==="All" || (findRegion==="Accepts Zakat" ? c.zakat.status!=="none" : CAUSE_MATCH[findRegion].test(c.cause))) && (!q || (c.name+" "+c.cause+" "+c.desc+" "+c.number).toLowerCase().includes(q)));
+    $("#count").textContent = items.length + (items.length===1 ? " charity" : " charities");
+    $("#list").innerHTML = items.length ? items.map(c => { const g = S.plan[c.id]; return `<li><a class="row" href="#charity/${c.id}">
+      <span class="thumb ${c.video?"play":""}" style="${thumbFor(c.video) ? `background-image:url('${thumbFor(c.video)}')` : ""}" aria-hidden="true"></span>
+      <span style="min-width:0"><span class="rname">${esc(c.name)}</span><span class="rmeta">${esc(c.cause)} · Reg. ${esc(c.number)}</span>
+      <span class="tag z-${c.zakat.status}">${ZLABEL[c.zakat.status]}</span>${g ? `<span class="tag t-${g.type}">In plan · ${money(g.amt)} ${g.type}${g.paused?" (paused)":""}</span>` : ""}</span></a></li>`; }).join("")
+      : `<li class="empty">No charities match. Try another word or filter.</li>`;
+  };
+  $("#q").oninput = e => { findQuery = e.target.value; draw(); };
+  document.querySelector(".chips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; findRegion = b.dataset.r;
+    document.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x===b)); draw(); };
+  draw();
+}
+
+/* ======================= Charity profile ======================= */
+function charity(id){
+  const c = byId(id); if (!c) return find();
+  const g = S.plan[id]; const thumb = thumbFor(c.video);
+  $("#main").innerHTML = `
+  <div class="top" style="padding-bottom:4px"><a class="link" href="#find">‹ All charities</a></div>
+  ${c.video ? `<div class="video" id="video" style="${thumb ? `background-image:url('${thumb}')` : ""}"><button class="play" id="play" aria-label="Play video: ${esc(c.video.title)}"><span class="playicon" aria-hidden="true"></span><span>${esc(c.video.title)}</span></button></div>
+    <p class="vnote">${c.video.type==="ytlist" ? "Plays this charity's latest YouTube uploads." : c.video.thirdParty ? "Video made about the charity, not on its own channel." : "From the charity's own channel."} <a href="${watchFor(c.video)}" target="_blank" rel="noopener">Open on ${c.video.type==="vimeo"?"Vimeo":"YouTube"}</a></p>`
+    : `<div class="video" style="display:flex;align-items:center;justify-content:center;background:#dfe7e5;color:#55605e;font-size:14px;padding:16px;text-align:center">No video from this charity yet. Visit their website to see their work.</div>`}
+  <div class="pbody">
+    <h1 style="font-size:22px">${esc(c.name)}</h1>
+    <div class="facts"><div class="fact"><b>Charity number</b><span>${esc(c.number)}</span></div>
+      <div class="fact"><b>Focus</b><span>${esc(c.cause)}</span></div></div>
+    <p class="desc">${esc(c.desc)}</p>
+    <div class="links"><a href="${registerUrl(c.number)}" target="_blank" rel="noopener">Check on the Charity Commission register</a><a href="${c.site}" target="_blank" rel="noopener">Charity website</a></div>
+    <div class="zbox z-${c.zakat.status}"><b>${ZLABEL[c.zakat.status]}</b><span>${esc(c.zakat.note)}</span>${c.zakat.url ? `<a href="${c.zakat.url}" target="_blank" rel="noopener">Read the charity's Zakat information</a>` : ""}</div>
+    ${g ? `<div class="notice info" style="margin:0">In your plan: <b>${money(g.amt)} a month as ${g.type}</b>${g.paused ? " (paused)" : ""}. <a href="#giving" style="color:inherit;font-weight:700">Manage in My giving</a></div>`
+        : `<button class="btn primary block" id="add">Add to my giving plan</button>`}
+    <p class="hint">Shown as an example for a university prototype. Barakah is not partnered with this charity, and no money is sent.</p>
+  </div>`;
+  if (c.video) $("#play").onclick = () => { const f = document.createElement("iframe"); f.src = embedFor(c.video); f.title = c.video.title;
+    f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen"; f.allowFullscreen = true; $("#video").replaceChildren(f); };
+  const a = $("#add"); if (a) a.onclick = () => editSheet(id, true);
+}
+
+/* Add / edit gift with live preview and limit check */
+function editSheet(id, isNew){
+  const c = byId(id); const g = S.plan[id] || {amt:2, type:"Sadaqah", paused:false};
+  let amt = g.amt, type = g.type;
+  const presets = [1,2,5,10];
+  sheet({ title: isNew ? `Add ${esc(c.name)}` : `Change ${esc(c.name)}`,
+    html: `<div><span class="lbl" id="tLbl">Type of giving</span><div class="seg" role="group" aria-labelledby="tLbl">
+      <button class="opt" data-t="Sadaqah">Sadaqah</button><button class="opt" data-t="Zakat" ${c.zakat.status==="none" ? "disabled" : ""}>Zakat</button></div>
+      <p class="hint" style="margin-top:6px">${c.zakat.status==="none" ? "Zakat is switched off: this charity has no Zakat policy we could find." : "Zakat is kept separate from Sadaqah. Barakah takes no fee from Zakat."}</p></div>
+      <div><span class="lbl" id="aLbl">Monthly amount</span><div class="seg" role="group" aria-labelledby="aLbl">${presets.map(p => `<button class="opt" data-a="${p}">£${p}</button>`).join("")}</div>
+      <div class="field" style="margin-top:8px"><label for="custom">Or enter an amount (whole pounds)</label><div class="money"><span>£</span><input id="custom" type="number" inputmode="numeric" min="1" max="500" step="1" value="${amt}"></div></div></div>
+      <div class="prev" id="pv" aria-live="polite"></div><div id="lim"></div>`,
+    confirm: isNew ? "Add to plan" : "Save change",
+    onMount(){
+      const draw = () => {
+        document.querySelectorAll(".opt[data-t]").forEach(b => b.setAttribute("aria-pressed", b.dataset.t===type));
+        document.querySelectorAll(".opt[data-a]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.a===amt));
+        const after = clone(S.plan); after[id] = {...g, amt, type};
+        const b = totals(), a = totals(after);
+        $("#pv").innerHTML = previewRows(b, a);
+        const over = a.saved > S.limit, bad = !(amt >= 1 && amt <= 500 && Number.isInteger(amt));
+        $("#lim").innerHTML = bad ? `<div class="notice danger" style="margin:0">Enter a whole amount from £1 to £500.</div>`
+          : over ? `<div class="notice warn" style="margin:0">This would take your plan to ${money(a.saved)}, over your ${money(S.limit)} monthly limit. Lower the amount, or <a href="#settings" style="color:inherit;font-weight:700">change your limit</a>.</div>` : "";
+        $("#shOk").disabled = over || bad;
+      };
+      document.querySelectorAll(".opt[data-t]").forEach(b => b.onclick = () => { if (!b.disabled){ type = b.dataset.t; draw(); } });
+      document.querySelectorAll(".opt[data-a]").forEach(b => b.onclick = () => { amt = +b.dataset.a; $("#custom").value = amt; draw(); });
+      $("#custom").oninput = e => { amt = Number(e.target.value); draw(); };
+      draw();
+    },
+    onConfirm(){ S.plan[id] = {...g, amt, type}; if (!S.order.includes(id)) S.order.push(id); S.ended = null; rerender();
+      toast(isNew ? `Added ${c.name}: ${money(amt)} a month as ${type}` : `${c.name}: now ${money(amt)} a month (${type})`); }
+  });
+}
+
+/* ======================= My giving ======================= */
+function giving(){
+  const t = totals(); const ids = S.order.filter(id => S.plan[id]);
+  $("#main").innerHTML = `
+  <div class="top"><div><h1>My giving</h1><p class="sub">${t.n ? `${money(t.saved)} saved · ${money(t.next)} next collection on ${nice(S.nextDate)}` : "No charities in your plan yet"}</p></div>
+    <a class="btn small" href="#find">+ Add</a></div>
+  ${S.ended && !t.n ? `<div class="notice info">You ended your plan on ${nice(S.ended.date)}. <button class="link" id="restore">Restore my plan</button></div>` : ""}
+  ${S.planPaused ? `<div class="notice warn">Your whole plan is paused. Your charities and amounts are saved, and nothing will be collected.</div>` : ""}
+  ${ids.map(id => { const c = byId(id), g = S.plan[id], on = !g.paused;
+    return `<div class="alloc ${g.paused ? "is-paused" : ""}">
+      <div class="row-between"><div style="min-width:0;flex:1"><a class="name" href="#charity/${id}" style="font-weight:600;color:inherit">${esc(c.name)}</a><br>
+        <span class="tag t-${g.type}">${g.type}</span>${g.paused ? `<span class="tag paused">${g.until ? `Paused until ${nice(g.until)}` : "Paused until you resume"}</span>` : ""}</div>
+        <div class="amt">${money(g.amt)}</div>
+        <button class="switch" role="switch" aria-checked="${on}" aria-label="${on ? "Pause" : "Resume"} ${esc(c.name)}" data-toggle="${id}" ${S.planPaused ? "disabled" : ""}><span><i></i></span></button></div>
+      <div class="actions"><button class="btn small" data-edit="${id}">Change</button><button class="btn small danger" data-remove="${id}">Remove</button></div></div>`; }).join("")}
+  ${t.n ? `<div class="card" style="display:flex;flex-direction:column;gap:8px">
+      <button class="btn block" id="pauseAll">${S.planPaused ? "Resume whole plan" : "Pause whole plan"}</button>
+      <button class="btn block danger" id="endPlan">End my plan</button>
+      <p class="hint">Ending your plan stops all collections straight away. You can restore it for 30 days.</p></div>` : `<div class="empty"><a class="btn primary" href="#find">Find charities</a></div>`}
+  ${shariahPanel()}`;
+  document.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => toggleSheet(b.dataset.toggle));
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => editSheet(b.dataset.edit, false));
+  document.querySelectorAll("[data-remove]").forEach(b => b.onclick = () => removeSheet(b.dataset.remove));
+  const pa = $("#pauseAll"); if (pa) pa.onclick = pauseAllSheet;
+  const ep = $("#endPlan"); if (ep) ep.onclick = endSheet;
+  const r = $("#restore"); if (r) r.onclick = restorePlan;
+}
+function toggleSheet(id){
+  const c = byId(id), g = S.plan[id];
+  if (g.paused){ // resume
+    const after = clone(S.plan); after[id].paused = false; delete after[id].until;
+    return sheet({title:`Resume ${esc(c.name)}?`, html:`<div class="prev">${previewRows(totals(), totals(after))}</div>`, confirm:"Resume",
+      onConfirm(){ S.plan[id].paused = false; delete S.plan[id].until; rerender(); toast(`${c.name} resumed`); }});
+  }
+  const after = clone(S.plan); after[id].paused = true; const skipTo = addMonth(S.nextDate);
+  sheet({title:`Pause ${esc(c.name)}?`, html:`<div class="prev">${previewRows(totals(), totals(after))}</div>
+    ${g.type==="Zakat" ? `<div class="notice warn" style="margin:0">This is a Zakat gift. Pausing does not reduce the Zakat you owe this year; please make sure it is paid in full before your Zakat date.</div>` : ""}
+    <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><legend class="lbl">Resume</legend>
+      <label class="radio"><input type="radio" name="until" value="skip" checked> Skip the ${nice(S.nextDate)} collection only (resumes ${nice(skipTo)})</label>
+      <label class="radio"><input type="radio" name="until" value="manual"> When I choose</label></fieldset>
+    <p class="hint">Your amount stays saved. Nothing is redistributed to other charities.</p>`,
+    confirm:"Pause",
+    onConfirm(){ const v = document.querySelector('input[name="until"]:checked').value;
+      S.plan[id].paused = true; if (v === "skip") S.plan[id].until = skipTo; else delete S.plan[id].until; rerender(); toast(`${c.name} paused`); }});
+}
+function pauseAllSheet(){
+  const b = totals(), a = totals(S.plan, !S.planPaused); const hasZ = Object.values(S.plan).some(g => g.type==="Zakat");
+  sheet({title: S.planPaused ? "Resume your whole plan?" : "Pause your whole plan?",
+    html:`<div class="prev">${previewRows(b, a)}</div>${!S.planPaused && hasZ ? `<div class="notice warn" style="margin:0">Your plan includes Zakat. Pausing does not reduce what you owe this year.</div>` : ""}
+      <p class="hint">${S.planPaused ? "Gifts you paused one by one stay paused." : "All your charities and amounts stay saved."}</p>`,
+    confirm: S.planPaused ? "Resume plan" : "Pause plan",
+    onConfirm(){ S.planPaused = !S.planPaused; rerender(); toast(S.planPaused ? "Whole plan paused" : "Plan resumed"); }});
+}
+function removeSheet(id){
+  const c = byId(id); const after = clone(S.plan); delete after[id];
+  sheet({title:`Remove ${esc(c.name)}?`, html:`<div class="prev">${previewRows(totals(), totals(after))}</div><p class="hint">It will no longer be in your plan. Your other charities are not affected.</p>`,
+    confirm:"Remove", confirmClass:"danger primary",
+    onConfirm(){ const old = S.plan[id], pos = S.order.indexOf(id); delete S.plan[id]; S.order = S.order.filter(x => x!==id); rerender();
+      toast(`Removed ${c.name}`, "Undo", () => { S.plan[id] = old; S.order.splice(pos, 0, id); rerender(); }); }});
+}
+function endSheet(){
+  const b = totals(); const after = totals({}, false);
+  sheet({title:"End your giving plan?", html:`<div class="prev">${previewRows(b, after)}</div>
+    <p class="hint">No more collections will be taken. Your last simulated collection was ${S.activity[0] ? `${money(S.activity[0].total)} on ${nice(S.activity[0].date)}` : "none yet"}. Your ${b.n} charities and amounts are kept for 30 days in case you want them back.</p>`,
+    confirm:"End my plan", confirmClass:"danger primary",
+    onConfirm(){ S.ended = {date: iso(new Date()), plan: clone(S.plan), order: [...S.order], planPaused: S.planPaused}; S.plan = {}; S.order = []; S.planPaused = false; rerender();
+      toast("Your plan has ended. Nothing more will be collected.", "Undo", restorePlan); }});
+}
+function restorePlan(){
+  if (!S.ended) return; const days = (new Date() - parse(S.ended.date)) / 864e5;
+  if (days > 30){ toast("This plan is older than 30 days and can't be restored"); return; }
+  S.plan = S.ended.plan; S.order = S.ended.order; S.planPaused = S.ended.planPaused; S.ended = null; rerender(); toast("Your plan is back, exactly as it was");
+}
+
+/* ======================= Activity (simulated collections) ======================= */
+function simulate(){
+  const date = S.nextDate; const lines = [];
+  for (const id of S.order){ const g = S.plan[id]; if (!g) continue;
+    if (g.paused && g.until && g.until <= date){ g.paused = false; delete g.until; }
+    const on = !S.planPaused && !g.paused;
+    lines.push({id, amt:g.amt, type:g.type, status: on ? "collected" : (S.planPaused ? "plan paused" : "paused")}); }
+  const col = lines.filter(l => l.status==="collected");
+  const rec = {date, total: col.reduce((s,l)=>s+l.amt,0), zak: col.filter(l=>l.type==="Zakat").reduce((s,l)=>s+l.amt,0), lines};
+  S.activity.unshift(rec); S.nextDate = addMonth(date); rerender();
+  toast(`Simulated ${nice(date)}: ${money(rec.total)} collected`);
+}
+function activity(){
+  $("#main").innerHTML = `
+  <div class="top"><div><h1>Activity</h1><p class="sub">Simulated collections. No real money moves.</p></div></div>
+  ${totals().n ? `<div class="card row-between"><div><b>Next: ${nice(S.nextDate)}</b><p class="hint">${money(totals().next)} would be collected</p></div><button class="btn primary small" id="simulate">Run collection</button></div>` : ""}
+  ${S.activity.length ? S.activity.map((a,i) => `<details class="coll" ${i===0?"open":""}><summary><span>${nice(a.date)}</span><span>${money(a.total)}</span></summary>
+    <ul>${a.lines.map(l => `<li class="${l.status==="collected"?"":"skip"}"><span>${esc(byId(l.id).name)} <span class="tag t-${l.type}">${l.type}</span></span><span>${l.status==="collected" ? money(l.amt) : `${money(l.amt)} skipped (${l.status})`}</span></li>`).join("")}</ul>
+    <p class="hint" style="margin-top:8px">Collected ${money(a.total)} · Zakat ${money(a.zak)} · Sadaqah ${money(a.total - a.zak)}</p></details>`).join("")
+    : `<div class="empty">No collections yet. Run one to see how your plan works.</div>`}`;
+  const sim = $("#simulate"); if (sim) sim.onclick = simulate;
+}
+
+/* ======================= Settings ======================= */
+function settings(){
+  const t = totals();
+  $("#main").innerHTML = `
+  <div class="top"><div><h1>Settings</h1></div></div>
+  <form class="card" id="limitForm" novalidate>
+    <div class="field"><label for="limit">Monthly spending limit</label><div class="money"><span>£</span><input id="limit" type="number" inputmode="numeric" min="1" max="5000" step="1" value="${S.limit}"></div>
+      <p class="hint">Barakah will not let your saved plan go over this. Your plan is ${money(t.saved)} now.</p></div>
+    <div class="field"><label for="day">Collection day each month</label><select id="day">${Array.from({length:28},(_,i)=>`<option value="${i+1}" ${S.day===i+1?"selected":""}>${i+1}</option>`).join("")}</select></div>
+    <div id="lerr" aria-live="polite"></div>
+    <button class="btn primary block" type="submit">Save</button>
+  </form>
+  <form class="card" id="zForm" novalidate>
+    <h2 style="margin-bottom:10px">Zakat tracker (optional)</h2>
+    <div class="field"><label for="zdue">Zakat I owe this year</label><div class="money"><span>£</span><input id="zdue" type="number" inputmode="numeric" min="0" step="1" value="${S.zakatDue || ""}" placeholder="0"></div></div>
+    <div class="field"><label for="zstart">My Zakat year started on</label><input id="zstart" type="date" value="${S.zakatStart}"></div>
+    <p class="hint" style="margin-bottom:10px">Barakah does not calculate Zakat. Use a calculator from a trusted charity or ask a scholar.</p>
+    <button class="btn block" type="submit">Save Zakat tracker</button>
+  </form>
+  ${shariahPanel()}
+  <div class="card"><h2 style="margin-bottom:6px">Your data</h2><p class="hint" style="margin-bottom:10px">Everything is stored only in this browser. No names, bank details or card numbers are collected.</p>
+    <button class="btn danger block" id="reset">Delete all my data</button></div>`;
+  $("#limitForm").onsubmit = e => { e.preventDefault(); const v = Number($("#limit").value), d = Number($("#day").value);
+    if (!Number.isInteger(v) || v < 1){ $("#lerr").innerHTML = `<div class="notice danger" style="margin:0 0 12px">Enter a whole amount of £1 or more.</div>`; return; }
+    if (v < t.saved){ $("#lerr").innerHTML = `<div class="notice warn" style="margin:0 0 12px">Your plan is ${money(t.saved)}, which is more than ${money(v)}. Lower or remove some gifts first, then lower your limit.</div>`; return; }
+    S.limit = v; if (d !== S.day){ S.day = d; S.nextDate = firstCollection(d); } rerender(); toast("Settings saved"); };
+  $("#zForm").onsubmit = e => { e.preventDefault(); S.zakatDue = Math.max(0, Math.round(Number($("#zdue").value) || 0)); S.zakatStart = $("#zstart").value || iso(new Date()); rerender(); toast("Zakat tracker saved"); };
+  $("#reset").onclick = () => sheet({title:"Delete all your data?", html:`<p class="hint">This clears your plan, activity and settings from this browser. It can't be undone.</p>`, confirm:"Delete everything", confirmClass:"danger primary",
+    onConfirm(){ S = fresh(); rerender(); toast("All data deleted"); location.hash = "#overview"; }});
+}
+
+route();
+</script>
+</body>
+</html>
