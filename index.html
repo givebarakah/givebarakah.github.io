@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Barakah: an example prototype of a giving app that puts recurring donations to several charities into one plan.">
-<title>Barakah – one giving plan for many charities</title>
+<meta name="description" content="Barakah: an example prototype of a giving app where one card pays every charity you support.">
+<title>Barakah – one card, every charity</title>
 <style>
 :root{--ink:#17201f;--muted:#55605e;--line:#e4e8e6;--bg:#f6f7f5;--card:#fff;--brand:#0f5c55;--brand2:#e8f2f0;--warn-bg:#fff4d6;--warn-ink:#5c4400;--danger:#a3261b;--danger-bg:#fdecea}
 *{box-sizing:border-box}
@@ -156,6 +156,16 @@ nav.tabs[hidden]{display:none}
 .choice b{display:block}
 .choice .h{display:block;font-size:12px;color:var(--muted);margin-top:2px}
 .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;cursor:pointer}
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vs>div{background:#fff;border-radius:12px;padding:12px;font-size:13px;line-height:1.4}
+.vs b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.vs .bad b{color:var(--danger)} .vs .good{outline:2px solid var(--brand)} .vs .good b{color:var(--brand)}
+.vs ul{margin:0;padding-left:16px}
+.split{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.split li{display:flex;justify-content:space-between;gap:8px}
+.split li span:first-child{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flow{display:flex;align-items:center;gap:10px;margin-top:4px}
+.flow .arrow{color:var(--brand);font-weight:800;font-size:18px}
 .check input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--brand)}
 </style>
 </head>
@@ -340,12 +350,13 @@ function overview(){
     <div class="legend"><span><i class="dot" style="background:#fdf0e3;border:1px solid #e0b98f"></i>Sadaqah ${money(t.sad)}</span><span><i class="dot" style="background:#e7f4ea;border:1px solid #8cc79b"></i>Zakat ${money(t.zak)}</span></div>
     ${ME.giftAid && t.next ? `<div class="legend"><span>Gift Aid adds about £${(t.next * 0.25).toFixed(2)} a month for your charities</span></div>` : ""}
   </div>
+  ${payCard()}
   <div class="card row-between"><div><b>${S.planPaused ? "Your whole plan is paused" : "Simulate this month"}</b><p class="hint">${S.planPaused ? "Nothing will be collected until you resume." : "Run the next collection to see what would be taken."}</p></div>
     <button class="btn primary small" id="simulate">Run ${nice(S.nextDate).replace(/ \d{4}$/,"")}</button></div>` : ""}
   ${S.zakatDue ? `<div class="card"><div class="row-between"><b>Zakat this year</b><span>${money(zPaid)} of ${money(S.zakatDue)}</span></div>
     <div class="progress" role="img" aria-label="Zakat paid ${money(zPaid)} of ${money(S.zakatDue)}"><span style="width:${Math.min(100, zPaid / S.zakatDue * 100)}%"></span></div>
     <p class="hint" style="margin-top:6px">Counted from simulated collections since ${nice(S.zakatStart)}.</p></div>` : ""}
-  ${payCard()}
+  ${t.n ? "" : payCard()}
   ${shariahPanel()}
   <div class="notice info">Barakah is a university prototype. No real money moves, and your account stays in this browser.</div>`;
   const ex = $("#example"); if (ex) ex.onclick = () => { S.plan = {}; S.order = [];
@@ -541,6 +552,7 @@ function activity(){
   ${totals().n ? `<div class="card row-between"><div><b>Next: ${nice(S.nextDate)}</b><p class="hint">${money(totals().next)} would be collected</p></div><button class="btn primary small" id="simulate">Run collection</button></div>` : ""}
   ${S.activity.length ? S.activity.map((a,i) => `<details class="coll" ${i===0?"open":""}><summary><span>${nice(a.date)}</span><span>${money(a.total)}</span></summary>
     <ul>${a.lines.map(l => `<li class="${l.status==="collected"?"":"skip"}"><span>${esc(byId(l.id).name)} <span class="tag t-${l.type}">${l.type}</span></span><span>${l.status==="collected" ? money(l.amt) : `${money(l.amt)} skipped (${l.status})`}</span></li>`).join("")}</ul>
+    ${a.pay ? `<p style="margin:8px 0 0;font-size:13px"><b>One payment of ${money(a.total)}</b> from ${esc(a.pay)}, shared between ${a.lines.filter(l=>l.status==="collected").length} charities.</p>` : ""}
     <p class="hint" style="margin-top:8px">Collected ${money(a.total)} · Zakat ${money(a.zak)} · Sadaqah ${money(a.total - a.zak)}${a.pay ? ` · Paid with ${esc(a.pay)}` : ""}</p></details>`).join("")
     : `<div class="empty">No collections yet. Run one to see how your plan works.</div>`}`;
   const sim = $("#simulate"); if (sim) sim.onclick = simulate;
@@ -555,10 +567,11 @@ const initials = n => (n || "?").trim().split(/\s+/).map(w => w[0]).join("").sli
 
 function authShell(html){ $("#main").innerHTML = `<div class="auth">${html}</div>`; }
 function welcome(){
-  authShell(`<div class="hero"><div class="logo" aria-hidden="true">B</div><h1>Barakah</h1>
-    <p class="sub">One giving plan for many charities.</p></div>
+  authShell(`<div class="hero"><div class="logo" aria-hidden="true">B</div><h1>One card. Every charity.</h1>
+    <p class="sub">Barakah takes one payment a month from your card and shares it out to all the charities you choose.</p></div>
+    <div class="vs"><div class="bad"><b>Without Barakah</b><ul><li>Sign up to each charity</li><li>Card details on every site</li><li>A separate payment for each one</li></ul></div>
+      <div class="good"><b>With Barakah</b><ul><li>Sign up once</li><li>Add your card once</li><li>One payment covers them all</li></ul></div></div>
     <ul class="perks"><li>Give from £1 a month each to UK-registered charities</li>
-      <li>Add your card or bank once. It covers every charity in your plan</li>
       <li>Pause, change or stop any gift in two taps</li>
       <li>Zakat and Sadaqah kept separate</li></ul>
     <a class="btn primary block" href="#signup">Create an account</a>
@@ -608,8 +621,11 @@ const payIcon = p => p.type === "card" ? `<span class="payicon" aria-hidden="tru
 const CHOICES = `<button class="choice" id="chCard"><span class="payicon" aria-hidden="true">CARD</span><span><b>Debit card</b><span class="h">Type your card in once. Quickest to set up.</span></span></button>
   <button class="choice" id="chBank"><span class="payicon bank" aria-hidden="true">BANK</span><span><b>Pay by bank</b><span class="h">Approve once in your banking app. No card needed.</span></span></button>`;
 function payCard(){
-  if (!ME.pay) return `<div class="card"><h2>Add a payment method</h2><p class="sub" style="margin:4px 0 12px">Add your card or bank once and it covers every charity in your plan. You never pay charities one by one.</p><button class="btn primary block" id="addPay">Add card or bank</button></div>`;
-  return `<div class="card payrow">${payIcon(ME.pay)}<div style="flex:1;min-width:0"><b>Paying with ${esc(payLabel(ME.pay))}</b><p class="hint">One payment a month, shared out to your charities.</p></div><a class="link" href="#profile">Change</a></div>`;
+  if (!ME.pay) return `<div class="card"><h2>Add your card once</h2><p class="sub" style="margin:4px 0 12px">One card pays every charity in your plan. You never give your card details to each charity.</p><button class="btn primary block" id="addPay">Add card or bank</button></div>`;
+  const t = totals(), on = S.order.filter(id => S.plan[id] && !S.planPaused && !S.plan[id].paused);
+  const shown = on.slice(0,5), more = on.length - shown.length;
+  return `<div class="card"><div class="flow">${payIcon(ME.pay)}<span class="arrow" aria-hidden="true">→</span><div style="flex:1;min-width:0"><b>One payment of ${money(t.next)}</b><p class="hint">from ${esc(payLabel(ME.pay))} · ${on.length} ${on.length===1?"charity":"charities"} on ${nice(S.nextDate)}</p></div><a class="link" href="#profile">Change</a></div>
+    ${on.length ? `<ul class="split" aria-label="How your payment is shared out">${shown.map(id => `<li><span>${esc(byId(id).name)}</span><b>${money(S.plan[id].amt)}</b></li>`).join("")}${more ? `<li><span>and ${more} more</span><b>${money(on.slice(5).reduce((s,id)=>s+S.plan[id].amt,0))}</b></li>` : ""}</ul>` : `<p class="hint" style="margin-top:8px">Add charities and they'll all be paid from this one card.</p>`}</div>`;
 }
 function payChooser(after, title){
   sheet({title: title || "How would you like to give?", cancel:"Not now",
@@ -636,7 +652,7 @@ function cardSheet(after){
       if (d !== "4242424242424242") return err("This example only accepts the test card 4242 4242 4242 4242.");
       if (!m) return err("Enter the expiry date as MM/YY, for example 12/29.");
       if (new Date(2000 + +m[2], +m[1], 1) <= new Date()) return err("That date has passed. Enter an expiry date in the future.");
-      ME.pay = {type:"card", last4: d.slice(-4), exp: e}; rerender(); toast("Card saved. It covers every charity in your plan.");
+      ME.pay = {type:"card", last4: d.slice(-4), exp: e}; rerender(); toast("Card saved. It now pays every charity in your plan.");
       if (after) setTimeout(after, 0);
     }});
 }
@@ -657,7 +673,7 @@ function approveSheet(bank, after){
 }
 function setup(){
   $("#main").innerHTML = `<div class="auth"><div class="hero"><div class="avatar" style="margin:0 auto 12px" aria-hidden="true">${esc(initials(ME.name))}</div>
-    <h1>Welcome, ${esc(firstName(ME.name))}</h1><p class="sub">One last step: choose how you'd like to give. You only do this once, and it covers every charity.</p></div>
+    <h1>Welcome, ${esc(firstName(ME.name))}</h1><p class="sub">One last step: add your card once. Every charity you choose is paid from it, in one payment a month.</p></div>
     <div class="stack">${CHOICES}</div>
     <a class="btn block" href="#overview">I'll do this later</a></div>`;
   const done = () => { location.hash = "#overview"; };
