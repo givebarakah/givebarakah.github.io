@@ -139,18 +139,36 @@ details.shariah .hint{padding-bottom:12px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .progress{height:8px;border-radius:4px;background:#edf0ee;overflow:hidden;margin-top:8px}
 .progress span{display:block;height:100%;background:#2f8a4a}
+nav.tabs[hidden]{display:none}
+.auth{padding:28px 20px 40px;display:flex;flex-direction:column;gap:12px}
+.hero{text-align:center;padding:12px 0 4px}
+.logo{width:64px;height:64px;border-radius:20px;background:var(--brand);color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
+.perks{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-direction:column;gap:8px}
+.perks li{background:#fff;border-radius:12px;padding:12px 14px 12px 40px;position:relative;font-size:14px;line-height:1.4}
+.perks li::before{content:"\2713";position:absolute;left:14px;top:12px;color:var(--brand);font-weight:800}
+.avatar{width:56px;height:56px;border-radius:28px;background:var(--brand);color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none}
+.payrow{display:flex;align-items:center;gap:12px}
+.payicon{width:46px;height:30px;border-radius:6px;background:#17201f;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;letter-spacing:.04em}
+.payicon.bank{background:#e8f2f0;color:var(--brand)}
+.stack{display:flex;flex-direction:column;gap:8px}
+.choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;color:inherit;cursor:pointer;min-height:64px}
+.choice:hover{border-color:var(--brand)}
+.choice b{display:block}
+.choice .h{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--brand)}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="demo" role="note">Example prototype, not the final product. No real money is taken or sent. Charities are shown as examples; no partnership is implied.</div>
+  <div class="demo" role="note">Example prototype, not the final product. No real money moves, and only the test card works. Never enter real card or bank details. Charities are shown as examples; no partnership is implied.</div>
   <main id="main" tabindex="-1"></main>
   <nav class="tabs" aria-label="Main">
     <a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
     <a href="#find" data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Find</a>
     <a href="#giving" data-tab="giving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>My giving</a>
     <a href="#activity" data-tab="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</a>
-    <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3.9a7 7 0 0 0-2.1-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2.1 1.2l-2.3-.9-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-.9c.6.5 1.3.9 2.1 1.2L10 21h4l.5-2.6c.8-.3 1.5-.7 2.1-1.2l2.3.9 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z"/></svg>Settings</a>
+    <a href="#profile" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
   </nav>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
@@ -222,9 +240,14 @@ const nice = s => parse(s).toLocaleDateString("en-GB",{day:"numeric",month:"shor
 const addMonth = s => { const d = parse(s); return iso(new Date(d.getFullYear(), d.getMonth()+1, d.getDate())); };
 function firstCollection(day){ const t = new Date(); let d = new Date(t.getFullYear(), t.getMonth(), day); if (d <= t) d = new Date(t.getFullYear(), t.getMonth()+1, day); return iso(d); }
 function fresh(){ return { plan:{}, order:[], planPaused:false, limit:25, day:1, nextDate:firstCollection(1), activity:[], ended:null, zakatDue:0, zakatStart:iso(new Date()) }; }
-let S;
-try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
-function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} }
+/* Accounts live in this browser only: { email: {name, email, created, greeting, giftAid, pay, S} } */
+const ACC_KEY = "barakah.accounts.v1", SES_KEY = "barakah.session";
+let ACC = {}, ME = null, S = null;
+try { ACC = JSON.parse(localStorage.getItem(ACC_KEY)) || {}; } catch(e){ ACC = {}; }
+function signIn(email){ ME = ACC[email]; S = ME.S; try { localStorage.setItem(SES_KEY, email); } catch(e){} }
+try { const e = localStorage.getItem(SES_KEY); if (e && ACC[e]) signIn(e); } catch(e){}
+function save(){ if (ME){ ME.S = S; ACC[ME.email] = ME; } try { localStorage.setItem(ACC_KEY, JSON.stringify(ACC)); } catch(e){} }
+function signOut(){ ME = null; S = null; try { localStorage.removeItem(SES_KEY); } catch(e){} location.hash = "#welcome"; }
 
 /* ======================= Maths ======================= */
 function totals(plan = S.plan, planPaused = S.planPaused){
@@ -283,9 +306,12 @@ function sheet({title, html, confirm, confirmClass="primary", onConfirm, onMount
 let findRegion = "All", findQuery = "";
 function route(){
   const [view, arg] = (location.hash.slice(1) || "overview").split("/");
+  const nav = document.querySelector("nav.tabs"); nav.hidden = !ME;
+  if (!ME){ ({signup, signin}[view] || welcome)(); window.scrollTo(0,0); return; }
+  if (["welcome","signup","signin"].includes(view)){ location.hash = "#overview"; return; }
   document.querySelectorAll("nav.tabs a").forEach(a => a.toggleAttribute("aria-current", false));
-  const tab = view === "charity" ? "find" : view; const cur = document.querySelector(`nav.tabs a[data-tab="${tab}"]`); if (cur) cur.setAttribute("aria-current","page");
-  ({overview, find, charity:()=>charity(arg), giving, activity, settings}[view] || overview)();
+  const tab = view === "charity" ? "find" : view === "settings" ? "profile" : view; const cur = document.querySelector(`nav.tabs a[data-tab="${tab}"]`); if (cur) cur.setAttribute("aria-current","page");
+  ({overview, find, charity:()=>charity(arg), giving, activity, profile, settings:profile, setup}[view] || overview)();
   window.scrollTo(0,0);
 }
 window.addEventListener("hashchange", () => { route(); $("#main").focus({preventScroll:true}); });
@@ -297,7 +323,7 @@ function overview(){
   const ended = S.ended && !t.n;
   const zPaid = S.activity.filter(a => a.date >= S.zakatStart).reduce((s,a) => s + a.zak, 0);
   $("#main").innerHTML = `
-  <div class="top"><div><h1>Assalamu alaikum</h1><p class="sub"><b style="color:var(--brand)">Barakah</b> · your giving plan at a glance</p></div></div>
+  <div class="top"><div><h1>${esc(greeting())}</h1><p class="sub"><b style="color:var(--brand)">Barakah</b> · your giving plan at a glance</p></div></div>
   ${ended ? `<div class="notice info">You ended your plan on ${nice(S.ended.date)}. Nothing more will be collected. <button class="link" id="restore">Restore my plan</button></div>` : ""}
   ${!t.n && !ended ? `<div class="card"><h2>Start your giving plan</h2><p class="sub" style="margin-bottom:12px">Pick a few charities and choose a small monthly amount for each. You can pause, change or stop any of them at any time.</p>
       <a class="btn primary block" href="#find">Find charities</a>
@@ -312,25 +338,29 @@ function overview(){
       <span style="width:${pct(t.pausedSum)}%;background:repeating-linear-gradient(45deg,#b9c9c5 0 5px,#dde7e4 5px 10px)"></span></div>
     <div class="legend"><span><i class="dot" style="background:var(--brand)"></i>Collected ${money(t.next)}</span><span><i class="dot" style="background:#b9c9c5"></i>Paused ${money(t.pausedSum)}</span><span>Limit ${money(S.limit)} · ${money(Math.max(0,S.limit - t.saved))} left</span></div>
     <div class="legend"><span><i class="dot" style="background:#fdf0e3;border:1px solid #e0b98f"></i>Sadaqah ${money(t.sad)}</span><span><i class="dot" style="background:#e7f4ea;border:1px solid #8cc79b"></i>Zakat ${money(t.zak)}</span></div>
+    ${ME.giftAid && t.next ? `<div class="legend"><span>Gift Aid adds about £${(t.next * 0.25).toFixed(2)} a month for your charities</span></div>` : ""}
   </div>
   <div class="card row-between"><div><b>${S.planPaused ? "Your whole plan is paused" : "Simulate this month"}</b><p class="hint">${S.planPaused ? "Nothing will be collected until you resume." : "Run the next collection to see what would be taken."}</p></div>
     <button class="btn primary small" id="simulate">Run ${nice(S.nextDate).replace(/ \d{4}$/,"")}</button></div>` : ""}
   ${S.zakatDue ? `<div class="card"><div class="row-between"><b>Zakat this year</b><span>${money(zPaid)} of ${money(S.zakatDue)}</span></div>
     <div class="progress" role="img" aria-label="Zakat paid ${money(zPaid)} of ${money(S.zakatDue)}"><span style="width:${Math.min(100, zPaid / S.zakatDue * 100)}%"></span></div>
     <p class="hint" style="margin-top:6px">Counted from simulated collections since ${nice(S.zakatStart)}.</p></div>` : ""}
+  ${payCard()}
   ${shariahPanel()}
-  <div class="notice info">Barakah is a university prototype. No bank details are asked for and nothing leaves this device.</div>`;
+  <div class="notice info">Barakah is a university prototype. No real money moves, and your account stays in this browser.</div>`;
   const ex = $("#example"); if (ex) ex.onclick = () => { S.plan = {}; S.order = [];
     CHARITIES.slice(0,10).forEach(c => { S.plan[c.id] = {amt:2, type:"Sadaqah", paused:false}; S.order.push(c.id); });
     S.ended = null; rerender(); toast("Example plan added: 10 charities at £2 each"); };
   const r = $("#restore"); if (r) r.onclick = restorePlan;
   const sim = $("#simulate"); if (sim) sim.onclick = simulate;
+  const ap = $("#addPay"); if (ap) ap.onclick = () => payChooser();
 }
 function shariahPanel(){ return `<details class="shariah"><summary>How Barakah keeps your giving Shariah-compliant</summary><ul>
   <li><b>Zakat and Sadaqah are kept apart.</b> You choose the type for each gift, and Zakat is totalled separately.</li>
   <li><b>Zakat only goes where it can be accepted.</b> The Zakat option appears only for charities that publish a Zakat policy; scholar-reviewed ones are marked.</li>
   <li><b>No fees from Zakat.</b> Barakah charges no fees. In a live version any processing cost would be added on top, never taken from Zakat.</li>
   <li><b>No interest (riba).</b> Barakah does not lend, charge or earn interest. A live version would use non-interest-bearing accounts and pay charities promptly.</li>
+  <li><b>Debit card or bank, not credit.</b> Barakah asks for a debit card or a bank payment, so your giving never runs up interest-bearing debt.</li>
   <li><b>Zakat stays your obligation.</b> Many scholars allow monthly Zakat if the full amount is paid within your Zakat year. Pausing a Zakat gift does not reduce what you owe.</li>
   <li><b>Honest and pressure-free.</b> No prize draws, and leaving is as easy as joining.</li></ul>
   <p class="hint">Barakah is a student prototype, not a Shariah authority. Please check with a scholar you trust and read each charity's Zakat policy.</p></details>`; }
@@ -494,13 +524,14 @@ function restorePlan(){
 
 /* ======================= Activity (simulated collections) ======================= */
 function simulate(){
+  if (!ME.pay) return payChooser(simulate, "Add a payment method first");
   const date = S.nextDate; const lines = [];
   for (const id of S.order){ const g = S.plan[id]; if (!g) continue;
     if (g.paused && g.until && g.until <= date){ g.paused = false; delete g.until; }
     const on = !S.planPaused && !g.paused;
     lines.push({id, amt:g.amt, type:g.type, status: on ? "collected" : (S.planPaused ? "plan paused" : "paused")}); }
   const col = lines.filter(l => l.status==="collected");
-  const rec = {date, total: col.reduce((s,l)=>s+l.amt,0), zak: col.filter(l=>l.type==="Zakat").reduce((s,l)=>s+l.amt,0), lines};
+  const rec = {date, total: col.reduce((s,l)=>s+l.amt,0), zak: col.filter(l=>l.type==="Zakat").reduce((s,l)=>s+l.amt,0), lines, pay: payLabel(ME.pay)};
   S.activity.unshift(rec); S.nextDate = addMonth(date); rerender();
   toast(`Simulated ${nice(date)}: ${money(rec.total)} collected`);
 }
@@ -510,17 +541,154 @@ function activity(){
   ${totals().n ? `<div class="card row-between"><div><b>Next: ${nice(S.nextDate)}</b><p class="hint">${money(totals().next)} would be collected</p></div><button class="btn primary small" id="simulate">Run collection</button></div>` : ""}
   ${S.activity.length ? S.activity.map((a,i) => `<details class="coll" ${i===0?"open":""}><summary><span>${nice(a.date)}</span><span>${money(a.total)}</span></summary>
     <ul>${a.lines.map(l => `<li class="${l.status==="collected"?"":"skip"}"><span>${esc(byId(l.id).name)} <span class="tag t-${l.type}">${l.type}</span></span><span>${l.status==="collected" ? money(l.amt) : `${money(l.amt)} skipped (${l.status})`}</span></li>`).join("")}</ul>
-    <p class="hint" style="margin-top:8px">Collected ${money(a.total)} · Zakat ${money(a.zak)} · Sadaqah ${money(a.total - a.zak)}</p></details>`).join("")
+    <p class="hint" style="margin-top:8px">Collected ${money(a.total)} · Zakat ${money(a.zak)} · Sadaqah ${money(a.total - a.zak)}${a.pay ? ` · Paid with ${esc(a.pay)}` : ""}</p></details>`).join("")
     : `<div class="empty">No collections yet. Run one to see how your plan works.</div>`}`;
   const sim = $("#simulate"); if (sim) sim.onclick = simulate;
 }
 
-/* ======================= Settings ======================= */
-function settings(){
+/* ======================= Accounts (stored in this browser only) ======================= */
+const GREET = {salaam:"Assalamu alaikum", hello:"Hello", hi:"Hi"};
+const firstName = n => (n || "").trim().split(/\s+/)[0];
+function greeting(){ const f = firstName(ME.name); return GREET[ME.greeting || "salaam"] + (f ? ", " + f : ""); }
+const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+const initials = n => (n || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0,2).toUpperCase();
+
+function authShell(html){ $("#main").innerHTML = `<div class="auth">${html}</div>`; }
+function welcome(){
+  authShell(`<div class="hero"><div class="logo" aria-hidden="true">B</div><h1>Barakah</h1>
+    <p class="sub">One giving plan for many charities.</p></div>
+    <ul class="perks"><li>Give from £1 a month each to UK-registered charities</li>
+      <li>Add your card or bank once. It covers every charity in your plan</li>
+      <li>Pause, change or stop any gift in two taps</li>
+      <li>Zakat and Sadaqah kept separate</li></ul>
+    <a class="btn primary block" href="#signup">Create an account</a>
+    <a class="btn block" href="#signin">I already have an account</a>
+    <p class="hint">This example keeps your account in this browser only. Please don't use real card or bank details.</p>`);
+}
+function signup(){
+  authShell(`<a class="link" href="#welcome">‹ Back</a><h1>Create your account</h1><p class="sub">It takes a few seconds.</p>
+    <form id="suForm" novalidate style="margin-top:8px">
+      <div class="field"><label for="suName">Your name</label><input id="suName" autocomplete="name" maxlength="40"></div>
+      <div class="field"><label for="suEmail">Email</label><input id="suEmail" type="email" autocomplete="email" maxlength="80"></div>
+      <label class="check" style="margin-bottom:14px"><input type="checkbox" id="suGA"><span>I'm a UK taxpayer. Add Gift Aid so charities can claim an extra 25p for every £1 I give.</span></label>
+      <div id="suErr" aria-live="polite"></div>
+      <button class="btn primary block" type="submit">Create account</button>
+    </form>
+    <p class="hint">No password is needed in this example. In a live version we'd email you a sign-in code.</p>`);
+  $("#suForm").onsubmit = e => { e.preventDefault();
+    const name = $("#suName").value.trim(), email = $("#suEmail").value.trim().toLowerCase();
+    const err = m => { $("#suErr").innerHTML = `<div class="notice danger" style="margin:0 0 12px">${m}</div>`; };
+    if (!name) return err("Enter your name.");
+    if (!validEmail(email)) return err("Enter a valid email address, like name@example.com.");
+    if (ACC[email]) return err(`There's already an account for ${esc(email)} in this browser. <a href="#signin" style="color:inherit;font-weight:700">Sign in instead</a>.`);
+    ACC[email] = {name, email, created: iso(new Date()), greeting:"salaam", giftAid: $("#suGA").checked, pay:null, S: fresh()};
+    signIn(email); save(); location.hash = "#setup";
+  };
+}
+function signin(){
+  const list = Object.values(ACC);
+  authShell(`<a class="link" href="#welcome">‹ Back</a><h1>Sign in</h1>
+    <form id="siForm" novalidate style="margin-top:8px">
+      <div class="field"><label for="siEmail">Email</label><input id="siEmail" type="email" autocomplete="email"></div>
+      <div id="siErr" aria-live="polite"></div>
+      <button class="btn primary block" type="submit">Sign in</button>
+    </form>
+    ${list.length ? `<p class="lbl" style="margin:8px 0 0">Accounts in this browser</p><div class="stack">${list.map(a => `<button class="choice" data-acc="${esc(a.email)}"><span class="avatar" style="width:40px;height:40px;font-size:15px" aria-hidden="true">${esc(initials(a.name))}</span><span><b>${esc(a.name)}</b><span class="h">${esc(a.email)}</span></span></button>`).join("")}</div>` : ""}
+    <p class="hint">In a live version we'd email you a one-time sign-in code.</p>`);
+  const go = email => { signIn(email); save(); location.hash = "#overview"; };
+  $("#siForm").onsubmit = e => { e.preventDefault(); const email = $("#siEmail").value.trim().toLowerCase();
+    if (ACC[email]) return go(email);
+    $("#siErr").innerHTML = `<div class="notice danger" style="margin:0 0 12px">No account with that email in this browser. <a href="#signup" style="color:inherit;font-weight:700">Create one</a>.</div>`; };
+  document.querySelectorAll("[data-acc]").forEach(b => b.onclick = () => go(b.dataset.acc));
+}
+
+/* ======================= Payment method (simulated) ======================= */
+const payLabel = p => !p ? "" : p.type === "card" ? `Debit card ••${p.last4}` : `${p.bank} ••${p.last4}`;
+const payIcon = p => p.type === "card" ? `<span class="payicon" aria-hidden="true">CARD</span>` : `<span class="payicon bank" aria-hidden="true">BANK</span>`;
+const CHOICES = `<button class="choice" id="chCard"><span class="payicon" aria-hidden="true">CARD</span><span><b>Debit card</b><span class="h">Type your card in once. Quickest to set up.</span></span></button>
+  <button class="choice" id="chBank"><span class="payicon bank" aria-hidden="true">BANK</span><span><b>Pay by bank</b><span class="h">Approve once in your banking app. No card needed.</span></span></button>`;
+function payCard(){
+  if (!ME.pay) return `<div class="card"><h2>Add a payment method</h2><p class="sub" style="margin:4px 0 12px">Add your card or bank once and it covers every charity in your plan. You never pay charities one by one.</p><button class="btn primary block" id="addPay">Add card or bank</button></div>`;
+  return `<div class="card payrow">${payIcon(ME.pay)}<div style="flex:1;min-width:0"><b>Paying with ${esc(payLabel(ME.pay))}</b><p class="hint">One payment a month, shared out to your charities.</p></div><a class="link" href="#profile">Change</a></div>`;
+}
+function payChooser(after, title){
+  sheet({title: title || "How would you like to give?", cancel:"Not now",
+    html:`<div class="stack">${CHOICES}</div><p class="hint">Either way, Barakah takes one payment a month for your whole plan.</p>`,
+    onMount(close){ $("#chCard").onclick = () => { close(); cardSheet(after); }; $("#chBank").onclick = () => { close(); bankSheet(after); }; }});
+}
+function cardSheet(after){
+  sheet({title:"Add a debit card", confirm:"Save card",
+    html:`<div class="notice warn" style="margin:0">This is an example. Only the test card <b>4242 4242 4242 4242</b> works. Never type a real card number here.</div>
+      <div class="field" style="margin:0"><label for="cno">Card number</label><input id="cno" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="19"></div>
+      <div class="field" style="margin:0"><label for="cexp">Expiry date (MM/YY)</label><input id="cexp" inputmode="numeric" autocomplete="off" placeholder="MM/YY" maxlength="5"></div>
+      <button class="btn small" type="button" id="fillTest">Fill in the test card</button>
+      <div id="cerr" aria-live="polite"></div>
+      <p class="hint">In a live version your card details would go straight to a regulated payment provider. Barakah would never see or store the full number.</p>`,
+    onMount(){
+      const no = $("#cno"), ex = $("#cexp");
+      no.oninput = () => { const d = no.value.replace(/\D/g,"").slice(0,16); no.value = d.replace(/(.{4})/g,"$1 ").trim(); };
+      ex.oninput = () => { const d = ex.value.replace(/\D/g,"").slice(0,4); ex.value = d.length > 2 ? d.slice(0,2) + "/" + d.slice(2) : d; };
+      $("#fillTest").onclick = () => { no.value = "4242 4242 4242 4242"; ex.value = "12/" + String((new Date().getFullYear() + 3) % 100).padStart(2,"0"); };
+    },
+    onConfirm(){
+      const d = $("#cno").value.replace(/\D/g,""), e = $("#cexp").value, m = e.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
+      const err = msg => { $("#cerr").innerHTML = `<div class="notice danger" style="margin:0">${msg}</div>`; return false; };
+      if (d !== "4242424242424242") return err("This example only accepts the test card 4242 4242 4242 4242.");
+      if (!m) return err("Enter the expiry date as MM/YY, for example 12/29.");
+      if (new Date(2000 + +m[2], +m[1], 1) <= new Date()) return err("That date has passed. Enter an expiry date in the future.");
+      ME.pay = {type:"card", last4: d.slice(-4), exp: e}; rerender(); toast("Card saved. It covers every charity in your plan.");
+      if (after) setTimeout(after, 0);
+    }});
+}
+const BANKS = ["Demo Bank", "Example Building Society", "Sample Digital Bank"];
+function bankSheet(after){
+  sheet({title:"Pay by bank", confirm:"Continue",
+    html:`<p class="hint" style="font-size:13px">Choose your bank. You'd approve Barakah once in your banking app, and it would set up one Direct Debit for your whole plan.</p>
+      <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><legend class="lbl">Your bank (example banks only)</legend>
+      ${BANKS.map((b,i) => `<label class="radio"><input type="radio" name="bank" value="${b}" ${i ? "" : "checked"}> ${b}</label>`).join("")}</fieldset>`,
+    onConfirm(){ const bank = document.querySelector('input[name="bank"]:checked').value; setTimeout(() => approveSheet(bank, after), 0); }});
+}
+function approveSheet(bank, after){
+  sheet({title:`Approve in ${esc(bank)}`, confirm:"Approve (example)",
+    html:`<div class="prev"><div><span>Pay</span><b>Barakah</b></div><div><span>How</span><b>Direct Debit, monthly</b></div><div><span>Amount</span><b>Your plan total, up to ${money(S.limit)}</b></div></div>
+      <p class="hint">In a live version your banking app would open here so you can approve. In this example, tap Approve to pretend you did. No real bank is contacted.</p>`,
+    onConfirm(){ ME.pay = {type:"bank", bank, last4: String(1000 + Math.floor(Math.random() * 9000))}; rerender();
+      toast(`${bank} connected. It covers every charity in your plan.`); if (after) setTimeout(after, 0); }});
+}
+function setup(){
+  $("#main").innerHTML = `<div class="auth"><div class="hero"><div class="avatar" style="margin:0 auto 12px" aria-hidden="true">${esc(initials(ME.name))}</div>
+    <h1>Welcome, ${esc(firstName(ME.name))}</h1><p class="sub">One last step: choose how you'd like to give. You only do this once, and it covers every charity.</p></div>
+    <div class="stack">${CHOICES}</div>
+    <a class="btn block" href="#overview">I'll do this later</a></div>`;
+  const done = () => { location.hash = "#overview"; };
+  $("#chCard").onclick = () => cardSheet(done);
+  $("#chBank").onclick = () => bankSheet(done);
+}
+
+/* ======================= Profile ======================= */
+function profile(){
   const t = totals();
   $("#main").innerHTML = `
-  <div class="top"><div><h1>Settings</h1></div></div>
+  <div class="top" style="justify-content:flex-start;gap:14px"><div class="avatar" aria-hidden="true">${esc(initials(ME.name))}</div>
+    <div style="min-width:0"><h1 style="font-size:22px">${esc(ME.name)}</h1><p class="sub">${esc(ME.email)} · member since ${nice(ME.created)}</p></div></div>
+  <form class="card" id="meForm" novalidate>
+    <h2 style="margin-bottom:10px">Your details</h2>
+    <div class="field"><label for="meName">Name</label><input id="meName" value="${esc(ME.name)}" maxlength="40" autocomplete="name"></div>
+    <div class="field"><label for="meEmail">Email</label><input id="meEmail" type="email" value="${esc(ME.email)}" maxlength="80" autocomplete="email"></div>
+    <div class="field"><label for="meGreet">Greeting on your home screen</label><select id="meGreet">${Object.entries(GREET).map(([k,v]) => `<option value="${k}" ${(ME.greeting || "salaam") === k ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    <div id="meErr" aria-live="polite"></div>
+    <button class="btn primary block" type="submit">Save details</button>
+  </form>
+  <div class="card"><h2 style="margin-bottom:10px">Payment method</h2>
+    ${ME.pay ? `<div class="payrow">${payIcon(ME.pay)}<div style="flex:1;min-width:0"><b>${esc(payLabel(ME.pay))}</b><p class="hint">${ME.pay.type === "card" ? `Expires ${esc(ME.pay.exp)}` : "One Direct Debit for your whole plan"}</p></div></div>
+      <div class="actions" style="margin-top:12px"><button class="btn small" id="chgPay">Change</button><button class="btn small danger" id="rmPay">Remove</button></div>`
+      : `<p class="hint" style="margin-bottom:10px">No payment method yet. Add one and it covers every charity in your plan.</p><button class="btn primary block" id="chgPay">Add card or bank</button>`}
+  </div>
+  <div class="card"><h2 style="margin-bottom:10px">Gift Aid</h2>
+    <label class="check"><input type="checkbox" id="ga" ${ME.giftAid ? "checked" : ""}><span>I'm a UK taxpayer. Add Gift Aid to my gifts so charities can claim 25p for every £1.</span></label>
+    <p class="hint" style="margin-top:8px">You must pay at least as much UK Income Tax or Capital Gains Tax in a tax year as all charities claim on your gifts.</p></div>
   <form class="card" id="limitForm" novalidate>
+    <h2 style="margin-bottom:10px">Plan settings</h2>
     <div class="field"><label for="limit">Monthly spending limit</label><div class="money"><span>£</span><input id="limit" type="number" inputmode="numeric" min="1" max="5000" step="1" value="${S.limit}"></div>
       <p class="hint">Barakah will not let your saved plan go over this. Your plan is ${money(t.saved)} now.</p></div>
     <div class="field"><label for="day">Collection day each month</label><select id="day">${Array.from({length:28},(_,i)=>`<option value="${i+1}" ${S.day===i+1?"selected":""}>${i+1}</option>`).join("")}</select></div>
@@ -535,15 +703,31 @@ function settings(){
     <button class="btn block" type="submit">Save Zakat tracker</button>
   </form>
   ${shariahPanel()}
-  <div class="card"><h2 style="margin-bottom:6px">Your data</h2><p class="hint" style="margin-bottom:10px">Everything is stored only in this browser. No names, bank details or card numbers are collected.</p>
-    <button class="btn danger block" id="reset">Delete all my data</button></div>`;
+  <div class="card"><h2 style="margin-bottom:6px">Your account</h2><p class="hint" style="margin-bottom:10px">Your account is stored only in this browser. Only the test card is accepted, and no real money moves.</p>
+    <button class="btn block" id="signOut">Sign out</button>
+    <button class="btn danger block" id="reset" style="margin-top:8px">Delete my account</button></div>`;
+  $("#meForm").onsubmit = e => { e.preventDefault();
+    const name = $("#meName").value.trim(), email = $("#meEmail").value.trim().toLowerCase();
+    const err = m => { $("#meErr").innerHTML = `<div class="notice danger" style="margin:0 0 12px">${m}</div>`; };
+    if (!name) return err("Enter your name.");
+    if (!validEmail(email)) return err("Enter a valid email address.");
+    if (email !== ME.email && ACC[email]) return err("Another account in this browser already uses that email.");
+    if (email !== ME.email){ delete ACC[ME.email]; ME.email = email; try { localStorage.setItem(SES_KEY, email); } catch(e){} }
+    ME.name = name; ME.greeting = $("#meGreet").value; rerender(); toast("Details saved"); };
+  $("#chgPay").onclick = () => payChooser();
+  const rp = $("#rmPay"); if (rp) rp.onclick = () => sheet({title:"Remove payment method?", confirm:"Remove", confirmClass:"danger primary",
+    html:`<p class="hint">Your plan stays saved, but nothing can be collected until you add a new payment method.</p>`,
+    onConfirm(){ ME.pay = null; rerender(); toast("Payment method removed"); }});
+  $("#ga").onchange = e => { ME.giftAid = e.target.checked; save(); toast(ME.giftAid ? "Gift Aid turned on" : "Gift Aid turned off"); };
   $("#limitForm").onsubmit = e => { e.preventDefault(); const v = Number($("#limit").value), d = Number($("#day").value);
     if (!Number.isInteger(v) || v < 1){ $("#lerr").innerHTML = `<div class="notice danger" style="margin:0 0 12px">Enter a whole amount of £1 or more.</div>`; return; }
     if (v < t.saved){ $("#lerr").innerHTML = `<div class="notice warn" style="margin:0 0 12px">Your plan is ${money(t.saved)}, which is more than ${money(v)}. Lower or remove some gifts first, then lower your limit.</div>`; return; }
     S.limit = v; if (d !== S.day){ S.day = d; S.nextDate = firstCollection(d); } rerender(); toast("Settings saved"); };
   $("#zForm").onsubmit = e => { e.preventDefault(); S.zakatDue = Math.max(0, Math.round(Number($("#zdue").value) || 0)); S.zakatStart = $("#zstart").value || iso(new Date()); rerender(); toast("Zakat tracker saved"); };
-  $("#reset").onclick = () => sheet({title:"Delete all your data?", html:`<p class="hint">This clears your plan, activity and settings from this browser. It can't be undone.</p>`, confirm:"Delete everything", confirmClass:"danger primary",
-    onConfirm(){ S = fresh(); rerender(); toast("All data deleted"); location.hash = "#overview"; }});
+  $("#signOut").onclick = () => { signOut(); toast("Signed out"); };
+  $("#reset").onclick = () => sheet({title:"Delete your account?", confirm:"Delete account", confirmClass:"danger primary",
+    html:`<p class="hint">This removes your account, plan, activity and payment method from this browser. It can't be undone.</p>`,
+    onConfirm(){ delete ACC[ME.email]; ME = null; S = null; save(); signOut(); toast("Account deleted"); }});
 }
 
 route();
