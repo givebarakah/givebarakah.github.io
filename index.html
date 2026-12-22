@@ -13,17 +13,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Barakah">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
-  <div class="demo" role="note">Example prototype, not the final product. No real money moves, and only the test card works. Never enter real card or bank details. Charities are shown as examples; no partnership is implied.</div>
+  <div class="demo" role="note"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg> Student prototype: no real payments are taken, and charities are shown as examples.</div>
   <main id="main" tabindex="-1"></main>
   <nav class="tabs" aria-label="Main">
-    <div class="navbrand" aria-hidden="true"><i>B</i>Barakah</div>
+    <div class="navbrand" aria-hidden="true"><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#0f5c55"/><rect x="7" y="17" width="15" height="14" rx="3.5" fill="#fff"/><path d="M22 24 C28 24 29 13 36 13 M22 24 H36 M22 24 C28 24 29 35 36 35" stroke="#9fe3d9" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="37" cy="13" r="4" fill="#e8c98f"/><circle cx="37" cy="24" r="4" fill="#fff"/><circle cx="37" cy="35" r="4" fill="#9fe3d9"/></svg>Barakah</div>
     <a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
     <a href="#find" data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Find</a>
     <a href="#giving" data-tab="giving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>My giving</a>
+    <a href="#community" data-tab="community"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5.5"/></svg>Community</a>
     <a href="#activity" data-tab="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Activity</a>
     <a href="#profile" data-tab="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Profile</a>
   </nav>
@@ -86,9 +90,11 @@ function hideToast(){ $("#toast").classList.remove("show"); }
 
 /* Preview sheet: every change shows its money effect before it is saved */
 function previewRows(before, after){
-  const r = [["Next collection", before.next, after.next], ["Saved plan", before.saved, after.saved]];
+  const r = [["Next payment from your card", before.next, after.next], ["Saved plan", before.saved, after.saved]];
   if (before.zak !== after.zak || after.zak) r.push(["Zakat in next collection", before.zak, after.zak]);
-  return r.map(([k,a,b]) => `<div><span>${k}</span><span>${a===b ? `<b>${money(a)}</b> <span class="hint" style="display:inline">(no change)</span>` : `${money(a)} → <b class="chg">${money(b)}</b>`}</span></div>`).join("");
+  const pa = before.n - before.pausedN, pb = after.n - after.pausedN;
+  const paid = `<div><span>Charities paid</span><span>${pa===pb ? `<b>${pa}</b> <span class="hint" style="display:inline">(no change)</span>` : `${pa} → <b class="chg">${pb}</b>`}</span></div>`;
+  return paid + r.map(([k,a,b]) => `<div><span>${k}</span><span>${a===b ? `<b>${money(a)}</b> <span class="hint" style="display:inline">(no change)</span>` : `${money(a)} → <b class="chg">${money(b)}</b>`}</span></div>`).join("");
 }
 let lastFocus;
 function sheet({title, html, confirm, confirmClass="primary", onConfirm, onMount, cancel="Cancel"}){
@@ -117,11 +123,18 @@ function route(){
   if (["welcome","signup","signin"].includes(view)){ location.hash = "#overview"; return; }
   document.querySelectorAll("nav.tabs a").forEach(a => a.toggleAttribute("aria-current", false));
   const tab = view === "charity" ? "find" : view === "settings" ? "profile" : view; const cur = document.querySelector(`nav.tabs a[data-tab="${tab}"]`); if (cur) cur.setAttribute("aria-current","page");
-  ({overview, find, charity:()=>charity(arg), giving, activity, profile, settings:profile, setup}[view] || overview)();
-  window.scrollTo(0,0);
+  ({overview, find, charity:()=>charity(arg), giving, activity, profile, settings:profile, setup, community}[view] || overview)();
+  window.scrollTo(0,0); countUp();
 }
 window.addEventListener("hashchange", () => { route(); $("#main").focus({preventScroll:true}); });
-function rerender(){ save(); route(); }
+function rerender(){ document.body.classList.add("quiet"); save(); route(); setTimeout(() => document.body.classList.remove("quiet"), 50); }
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+function countUp(){
+  if (calm() || document.body.classList.contains("quiet")) return;
+  document.querySelectorAll("[data-to]").forEach(el => { const to = +el.dataset.to; if (!to) return; const t0 = performance.now();
+    const step = now => { const k = Math.min(1, (now - t0) / 700), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = money(v); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step); });
+}
 
 /* ======================= Overview ======================= */
 function overview(){
@@ -136,8 +149,8 @@ function overview(){
       <button class="btn block" id="example" style="margin-top:8px">Try the example plan (10 charities × £2)</button></div>` : ""}
   ${t.n ? `<div class="card">
     <div class="totals">
-      <div><div class="k">Saved plan</div><div class="v">${money(t.saved)}</div><div class="s">${t.n} ${t.n===1?"charity":"charities"}</div></div>
-      <div><div class="k">Next collection · ${nice(S.nextDate)}</div><div class="v next">${money(t.next)}</div><div class="s">${S.planPaused ? "Whole plan paused" : t.pausedN ? `${t.pausedN} paused (−${money(t.pausedSum)})` : "Nothing paused"}</div></div>
+      <div><div class="k">Saved plan</div><div class="v" data-to="${t.saved}">${money(t.saved)}</div><div class="s">${t.n} ${t.n===1?"charity":"charities"}</div></div>
+      <div><div class="k">Next collection · ${nice(S.nextDate)}</div><div class="v next" data-to="${t.next}">${money(t.next)}</div><div class="s">${S.planPaused ? "Whole plan paused" : t.pausedN ? `${t.pausedN} paused (−${money(t.pausedSum)})` : "Nothing paused"}</div></div>
     </div>
     <div class="bar" role="img" aria-label="Next collection ${money(t.next)}, paused ${money(t.pausedSum)}, limit ${money(S.limit)}">
       <span style="width:${pct(t.next)}%;background:var(--brand)"></span>
@@ -178,7 +191,8 @@ function find(){
   <div class="top"><div><h1>Find charities</h1><p class="sub">16 UK-registered charities. Tap one to watch what they do.</p></div></div>
   <div class="search"><label class="sr" for="q">Search charities</label><input id="q" type="search" placeholder="Search by name, cause or number" value="${esc(findQuery)}" autocomplete="off"></div>
   <div class="chips" role="group" aria-label="Filter by cause">${REGIONS.map(r => `<button class="chip" data-r="${esc(r)}" aria-pressed="${r===findRegion}">${esc(r)}</button>`).join("")}</div>
-  <div class="count" id="count" aria-live="polite"></div><ul class="list" id="list"></ul>`;
+  <div class="count" id="count" aria-live="polite"></div><ul class="list" id="list"></ul>
+  ${planBar()}`;
   const draw = () => {
     const q = findQuery.trim().toLowerCase();
     const items = CHARITIES.filter(c => (findRegion==="All" || (findRegion==="Accepts Zakat" ? c.zakat.status!=="none" : CAUSE_MATCH[findRegion].test(c.cause))) && (!q || (c.name+" "+c.cause+" "+c.desc+" "+c.number).toLowerCase().includes(q)));
@@ -211,6 +225,7 @@ function charity(id){
     <p class="desc">${esc(c.desc)}</p>
     <div class="links"><a href="${registerUrl(c.number)}" target="_blank" rel="noopener">Check on the Charity Commission register</a><a href="${c.site}" target="_blank" rel="noopener">Charity website</a></div>
     <div class="zbox z-${c.zakat.status}"><b>${ZLABEL[c.zakat.status]}</b><span>${esc(c.zakat.note)}</span>${c.zakat.url ? `<a href="${c.zakat.url}" target="_blank" rel="noopener">Read the charity's Zakat information</a>` : ""}</div>
+    ${supportersCard(c)}
     ${g ? `<div class="notice info" style="margin:0">In your plan: <b>${money(g.amt)} a month as ${g.type}</b>${g.paused ? " (paused)" : ""}. <a href="#giving" style="color:inherit;font-weight:700">Manage in My giving</a></div>`
         : `<button class="btn primary block" id="add">Add to my giving plan</button>`}
     <p class="hint">Shown as an example for a university prototype. Barakah is not partnered with this charity, and no money is sent.</p>
@@ -295,7 +310,7 @@ function toggleSheet(id){
     <fieldset style="border:0;padding:0;margin:0;display:flex;flex-direction:column;gap:8px"><legend class="lbl">Resume</legend>
       <label class="radio"><input type="radio" name="until" value="skip" checked> Skip the ${nice(S.nextDate)} collection only (resumes ${nice(skipTo)})</label>
       <label class="radio"><input type="radio" name="until" value="manual"> When I choose</label></fieldset>
-    <p class="hint">Your amount stays saved. Nothing is redistributed to other charities.</p>`,
+    <p class="hint">Your amount stays saved. Your other charities keep being paid from the same card, and nothing is moved to them.</p>`,
     confirm:"Pause",
     onConfirm(){ const v = document.querySelector('input[name="until"]:checked').value;
       S.plan[id].paused = true; if (v === "skip") S.plan[id].until = skipTo; else delete S.plan[id].until; rerender(); toast(`${c.name} paused`); }});
@@ -349,9 +364,11 @@ function activity(){
   ${S.activity.length ? S.activity.map((a,i) => `<details class="coll" ${i===0?"open":""}><summary><span>${nice(a.date)}</span><span>${money(a.total)}</span></summary>
     <ul>${a.lines.map(l => `<li class="${l.status==="collected"?"":"skip"}"><span>${esc(byId(l.id).name)} <span class="tag t-${l.type}">${l.type}</span></span><span>${l.status==="collected" ? money(l.amt) : `${money(l.amt)} skipped (${l.status})`}</span></li>`).join("")}</ul>
     ${a.pay ? `<p style="margin:8px 0 0;font-size:13px"><b>One payment of ${money(a.total)}</b> from ${esc(a.pay)}, shared between ${a.lines.filter(l=>l.status==="collected").length} charities.</p>` : ""}
+    ${a.pay ? receiptBits(a, i) : ""}
     <p class="hint" style="margin-top:8px">Collected ${money(a.total)} · Zakat ${money(a.zak)} · Sadaqah ${money(a.total - a.zak)}${a.pay ? ` · Paid with ${esc(a.pay)}` : ""}</p></details>`).join("")
     : `<div class="empty">No collections yet. Run one to see how your plan works.</div>`}`;
   const sim = $("#simulate"); if (sim) sim.onclick = simulate;
+  document.querySelectorAll("[data-print]").forEach(b => b.onclick = () => printReceipt(+b.dataset.print));
 }
 
 /* ======================= Accounts (stored in this browser only) ======================= */
@@ -361,18 +378,36 @@ function greeting(){ const f = firstName(ME.name); return GREET[ME.greeting || "
 const validEmail = e => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
 const initials = n => (n || "?").trim().split(/\s+/).map(w => w[0]).join("").slice(0,2).toUpperCase();
 
+const LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="14" fill="#0f5c55"/><rect x="7" y="17" width="15" height="14" rx="3.5" fill="#fff"/><path d="M22 24 C28 24 29 13 36 13 M22 24 H36 M22 24 C28 24 29 35 36 35" stroke="#9fe3d9" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="37" cy="13" r="4" fill="#e8c98f"/><circle cx="37" cy="24" r="4" fill="#fff"/><circle cx="37" cy="35" r="4" fill="#9fe3d9"/></svg>`;
+const HERO = (() => {
+  const ys = [24, 62, 100, 138, 176], cols = ["#2f9e8f","#c8913a","#5d78c9","#d9667b","#7a9a3a"], lab = ["TCF","MA","NZF","MAP","+2"];
+  const paths = ys.map((y,i) => `<path id="hp${i}" d="M126 100 C 190 100, 210 ${y}, 270 ${y}" class="hline"/>`).join("");
+  const dots = ys.map((y,i) => `<circle r="4" fill="#e8c98f"><animateMotion dur="2.6s" begin="${(i*0.35).toFixed(2)}s" repeatCount="indefinite"><mpath href="#hp${i}"/></animateMotion></circle>`).join("");
+  const nodes = ys.map((y,i) => `<g class="hnode" style="animation-delay:${0.2 + i*0.12}s"><circle cx="290" cy="${y}" r="18" fill="${cols[i]}"/><text x="290" y="${y+4}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${lab[i]}</text></g>`).join("");
+  return `<svg class="heroart" viewBox="0 0 330 200" role="img" aria-label="One card paying out to five charities">${paths}${dots}
+    <g class="hcard"><rect x="12" y="62" width="114" height="76" rx="12" fill="#0f5c55"/><rect x="24" y="76" width="20" height="15" rx="3" fill="#e8c98f"/>
+    <text x="24" y="124" font-size="11" fill="#cfe6e2" letter-spacing="2">•••• 4242</text><text x="116" y="86" text-anchor="end" font-size="10" font-weight="700" fill="#fff">Barakah</text></g>${nodes}</svg>`;
+})();
+const ICON = {
+  shield: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>',
+  card: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>'
+};
 function authShell(html){ $("#main").innerHTML = `<div class="auth">${html}</div>`; }
 function welcome(){
-  authShell(`<div class="hero"><div class="logo" aria-hidden="true">B</div><h1>One card. Every charity.</h1>
+  authShell(`<div class="brandrow"><span class="mark">${LOGO}</span><b>Barakah</b></div>
+    <div class="hero"><h1 class="display">One card.<br><span>Every charity.</span></h1>
     <p class="sub">Barakah takes one payment a month from your card and shares it out to all the charities you choose.</p></div>
+    <div class="herobox">${HERO}<div class="herocap"><b>£20 a month</b> · one payment · 6 charities</div></div>
     <div class="vs"><div class="bad"><b>Without Barakah</b><ul><li>Sign up to each charity</li><li>Card details on every site</li><li>A separate payment for each one</li></ul></div>
       <div class="good"><b>With Barakah</b><ul><li>Sign up once</li><li>Add your card once</li><li>One payment covers them all</li></ul></div></div>
-    <ul class="perks"><li>Give from £1 a month each to UK-registered charities</li>
-      <li>Pause, change or stop any gift in two taps</li>
-      <li>Zakat and Sadaqah kept separate</li></ul>
+    <div class="trust"><div>${ICON.shield}<b>UK-registered</b><span>Every charity checked on the Charity Commission register</span></div>
+      <div>${ICON.moon}<b>Zakat-aware</b><span>Zakat and Sadaqah kept separate</span></div>
+      <div>${ICON.pause}<b>Leave any time</b><span>Pause or stop any gift in two taps</span></div></div>
     <a class="btn primary block" href="#signup">Create an account</a>
     <a class="btn block" href="#signin">I already have an account</a>
-    <p class="hint">This example keeps your account in this browser only. Please don't use real card or bank details. You can install Barakah as an app from your profile.</p>`);
+    <p class="hint" style="text-align:center">A student project. Your account stays in this browser, and you can install Barakah as an app.</p>`);
 }
 function signup(){
   authShell(`<a class="link" href="#welcome">‹ Back</a><h1>Create your account</h1><p class="sub">It takes a few seconds.</p>
@@ -421,7 +456,8 @@ function payCard(){
   const t = totals(), on = S.order.filter(id => S.plan[id] && !S.planPaused && !S.plan[id].paused);
   const shown = on.slice(0,5), more = on.length - shown.length;
   return `<div class="card"><div class="flow">${payIcon(ME.pay)}<span class="arrow" aria-hidden="true">→</span><div style="flex:1;min-width:0"><b>One payment of ${money(t.next)}</b><p class="hint">from ${esc(payLabel(ME.pay))} · ${on.length} ${on.length===1?"charity":"charities"} on ${nice(S.nextDate)}</p></div><a class="link" href="#profile">Change</a></div>
-    ${on.length ? `<ul class="split" aria-label="How your payment is shared out">${shown.map(id => `<li><span>${esc(byId(id).name)}</span><b>${money(S.plan[id].amt)}</b></li>`).join("")}${more ? `<li><span>and ${more} more</span><b>${money(on.slice(5).reduce((s,id)=>s+S.plan[id].amt,0))}</b></li>` : ""}</ul>` : `<p class="hint" style="margin-top:8px">Add charities and they'll all be paid from this one card.</p>`}</div>`;
+    ${on.length ? `<div class="seg" role="img" aria-label="How your ${money(t.next)} is shared out">${on.map((id,i) => `<span style="flex:${S.plan[id].amt};background:${colorFor(i)}"></span>`).join("")}</div>
+    <ul class="split" aria-label="How your payment is shared out">${shown.map((id,i) => `<li><span><i class="sdot" style="background:${colorFor(i)}"></i>${esc(byId(id).name)}</span><b>${money(S.plan[id].amt)}</b></li>`).join("")}${more ? `<li><span>and ${more} more</span><b>${money(on.slice(5).reduce((s,id)=>s+S.plan[id].amt,0))}</b></li>` : ""}</ul>` : `<p class="hint" style="margin-top:8px">Add charities and they'll all be paid from this one card.</p>`}</div>`;
 }
 function payChooser(after, title){
   sheet({title: title || "How would you like to give?", cancel:"Not now",
@@ -492,7 +528,7 @@ function profile(){
     <button class="btn primary block" type="submit">Save details</button>
   </form>
   <div class="card"><h2 style="margin-bottom:10px">Payment method</h2>
-    ${ME.pay ? `<div class="payrow">${payIcon(ME.pay)}<div style="flex:1;min-width:0"><b>${esc(payLabel(ME.pay))}</b><p class="hint">${ME.pay.type === "card" ? `Expires ${esc(ME.pay.exp)}` : "One Direct Debit for your whole plan"}</p></div></div>
+    ${ME.pay ? `${bigCard()}
       <div class="actions" style="margin-top:12px"><button class="btn small" id="chgPay">Change</button><button class="btn small danger" id="rmPay">Remove</button></div>`
       : `<p class="hint" style="margin-bottom:10px">No payment method yet. Add one and it covers every charity in your plan.</p><button class="btn primary block" id="chgPay">Add card or bank</button>`}
   </div>
@@ -542,6 +578,77 @@ function profile(){
   $("#reset").onclick = () => sheet({title:"Delete your account?", confirm:"Delete account", confirmClass:"danger primary",
     html:`<p class="hint">This removes your account, plan, activity and payment method from this browser. It can't be undone.</p>`,
     onConfirm(){ delete ACC[ME.email]; ME = null; S = null; save(); signOut(); toast("Account deleted"); }});
+}
+
+/* ======================= Screens from the design canvas ======================= */
+const PALETTE = ["#2f9e8f","#c8913a","#5d78c9","#d9667b","#7a9a3a","#9b6bc9","#e07a3f","#3f8fb5","#b5833f","#6b7f7a"];
+const colorFor = i => PALETTE[i % PALETTE.length];
+function planBar(){
+  const t = totals(); if (!t.n) return "";
+  return `<div class="planbar wide"><div style="min-width:0"><b>${t.n} ${t.n===1?"charity":"charities"} \u00b7 ${money(t.saved)} a month</b>
+    <div class="hint">${ME.pay ? `One payment from ${esc(payLabel(ME.pay))} pays all of them` : "Add your card once and it pays all of them"}</div></div>
+    <a class="btn primary small" href="#giving">Review</a></div>`;
+}
+/* Sample community numbers: made up, the same every time, clearly labelled */
+const hashOf = str => [...str].reduce((h,ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);
+function sampleStats(c){
+  const h = hashOf(c.id), people = 60 + h % 340;
+  return { people, month: people * (3 + h % 3), zakat: c.zakat.status === "none" ? 0 : 20 + h % 40, week: 5 + h % 30 };
+}
+const SAMPLE = `<span class="sample">Sample data</span>`;
+function supportersCard(c){
+  const st = sampleStats(c), mine = !!S.plan[c.id];
+  const faces = [["AK","#e7f4ea","#1c5a2c"],["YR","#fdf0e3","#7a4510"],["FA","#eef1fb","#2c3f8f"]];
+  return `<div class="zbox" style="background:#fff;gap:10px"><div class="row-between"><b style="font-size:15px">Supporters on Barakah</b>${SAMPLE}</div>
+    <div style="display:flex;align-items:center;gap:12px"><div class="faces">${faces.map(([t,bg,fg]) => `<span style="background:${bg};color:${fg}">${t}</span>`).join("")}<span style="background:#f1f1ef;color:#3c4442">+${st.people - 3}</span></div>
+    <div style="font-size:13px"><b>${st.people.toLocaleString("en-GB")} people</b> give here monthly${mine ? ", including you" : ""}</div></div>
+    <div class="tiles"><div><b>${money(st.month.toLocaleString("en-GB"))}</b><span>this month</span></div><div><b>${st.zakat}%</b><span>give Zakat</span></div><div><b>+${st.week}</b><span>new this week</span></div></div></div>`;
+}
+const FEED = [["Someone in Birmingham","started giving \u00a35 to","muslimhands","2 min ago"],["Yusuf R.","now gives to 4 charities from one card","","8 min ago"],
+  ["Someone in Leicester","added to their plan:","tcf","15 min ago"],["Fatima A.","gave her first Zakat through Barakah, to","nzf","32 min ago"],
+  ["Someone in Bradford","started giving \u00a32 to","read","51 min ago"],["Someone in London","added to their plan:","map","1 hr ago"]];
+function community(){
+  const stats = CHARITIES.map(c => ({c, ...sampleStats(c)})).sort((a,b) => b.people - a.people);
+  const gifts = stats.reduce((s,x) => s + x.people, 0), money_ = stats.reduce((s,x) => s + x.month, 0);
+  const t = totals(), top = stats.slice(0,5), max = top[0].people;
+  const anon = ME.anon !== false;
+  $("#main").innerHTML = `
+  <div class="top"><div><h1>Giving together</h1><p class="sub">See how others are giving through Barakah.</p></div>${SAMPLE}</div>
+  <div class="card wide" style="background:var(--brand);color:#fff;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+    <div><div class="big">${Math.round(gifts / 3.2).toLocaleString("en-GB")}</div><div style="font-size:12px;color:#cfe6e2">people giving this month</div></div>
+    <div><div class="big">${money(money_.toLocaleString("en-GB"))}</div><div style="font-size:12px;color:#cfe6e2">shared out to ${CHARITIES.length} charities</div></div></div>
+  ${t.n ? `<div class="notice info wide">You give to <b>${t.n} ${t.n===1?"charity":"charities"}</b> from one card. You're part of this.</div>` : ""}
+  <div class="card"><h2 style="margin-bottom:6px">Happening now</h2><ul class="feed">${FEED.map(([who,what,id,when],i) => `<li><span class="av" style="background:${PALETTE[i]}22;color:${PALETTE[i]}">${who[0]}</span>
+    <span><b>${esc(who)}</b> ${esc(what)} ${id ? `<a href="#charity/${id}">${esc(byId(id).name)}</a>` : ""}<span class="hint" style="display:block">${when}</span></span></li>`).join("")}</ul></div>
+  <div class="card"><h2 style="margin-bottom:10px">Most supported this month</h2><div style="display:flex;flex-direction:column;gap:10px">${top.map(x => `<a class="rank" href="#charity/${x.c.id}"><span>${esc(x.c.name)}</span>
+    <i><em style="width:${Math.round(x.people / max * 100)}%"></em></i><b>${x.people}</b></a>`).join("")}</div></div>
+  <div class="card wide row-between"><div><b>Show me anonymously</b><p class="hint">Others see "Someone in your city", never your name or amounts, unless you turn this off.</p></div>
+    <button class="switch" role="switch" aria-checked="${anon}" aria-label="Show me anonymously" id="anon"><span><i></i></span></button></div>
+  <p class="hint wide" style="padding:0 16px 16px">The names and numbers on this page are made up to show the idea. A live version would show real donors who chose to appear.</p>`;
+  $("#anon").onclick = () => { ME.anon = !anon; rerender(); toast(ME.anon ? "You'll appear anonymously" : "Your first name may be shown to others"); };
+}
+function receiptBits(a, i){
+  const sad = a.total - a.zak, ga = ME.giftAid ? (a.total * 0.25).toFixed(2) : null;
+  return `<div class="stmt"><span class="hint">On your bank statement</span><div><span>BARAKAH GIVING</span><b>-${money(a.total.toFixed(2))}</b></div>
+    <span class="hint">Just one line, however many charities you give to.</span></div>
+    <div class="tiles"><div><b>${money(sad)}</b><span>Sadaqah</span></div><div><b>${money(a.zak)}</b><span>Zakat</span></div><div class="ga"><b>${ga ? "+\u00a3" + ga : "Off"}</b><span>Gift Aid</span></div></div>
+    <button class="btn small" data-print="${i}" style="margin-top:10px">Print or save receipt</button>`;
+}
+function printReceipt(i){
+  const d = document.querySelectorAll("details.coll")[i]; if (!d) return;
+  d.open = true; document.body.classList.add("printing"); d.classList.add("toprint");
+  window.print(); document.body.classList.remove("printing"); d.classList.remove("toprint");
+}
+function bigCard(){
+  const p = ME.pay, t = totals(), on = t.n - t.pausedN;
+  return `<div class="vcard ${p.type === "bank" ? "bank" : ""}"><div class="row-between"><b style="font-size:17px">Barakah</b><span class="pill">Pays ${on} ${on===1?"charity":"charities"}</span></div>
+    ${p.type === "card" ? `<i class="chip2"></i>` : `<div style="font-size:14px;font-weight:600">${esc(p.bank)}</div>`}
+    <div class="row-between" style="align-items:flex-end"><div><div style="letter-spacing:.16em;font-size:17px">\u2022\u2022\u2022\u2022 ${esc(p.last4)}</div>
+    <div style="font-size:12px;opacity:.8;margin-top:4px">${p.type === "card" ? `Debit \u00b7 expires ${esc(p.exp)}` : "Direct Debit"}</div></div>
+    <div style="text-align:right"><div style="font-size:12px;opacity:.8">Next payment</div><div class="big" style="font-size:24px">${money(t.next)}</div></div></div></div>
+    <div style="margin-top:12px"><div class="row-between" style="font-size:13px"><b>Monthly limit</b><span class="hint">${money(t.saved)} of ${money(S.limit)}</span></div>
+    <div class="progress"><span style="width:${Math.min(100, t.saved / S.limit * 100)}%;background:var(--brand)"></span></div>
+    <p class="hint" style="margin-top:6px">Change your card once and every charity moves with it.</p></div>`;
 }
 
 /* ======================= Install as an app ======================= */
