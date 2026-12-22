@@ -456,7 +456,7 @@ function payCard(){
   const t = totals(), on = S.order.filter(id => S.plan[id] && !S.planPaused && !S.plan[id].paused);
   const shown = on.slice(0,5), more = on.length - shown.length;
   return `<div class="card"><div class="flow">${payIcon(ME.pay)}<span class="arrow" aria-hidden="true">→</span><div style="flex:1;min-width:0"><b>One payment of ${money(t.next)}</b><p class="hint">from ${esc(payLabel(ME.pay))} · ${on.length} ${on.length===1?"charity":"charities"} on ${nice(S.nextDate)}</p></div><a class="link" href="#profile">Change</a></div>
-    ${on.length ? `<div class="seg" role="img" aria-label="How your ${money(t.next)} is shared out">${on.map((id,i) => `<span style="flex:${S.plan[id].amt};background:${colorFor(i)}"></span>`).join("")}</div>
+    ${on.length ? `<div class="splitbar" role="img" aria-label="How your ${money(t.next)} is shared out">${on.map((id,i) => `<span style="flex:${S.plan[id].amt};background:${colorFor(i)}"></span>`).join("")}</div>
     <ul class="split" aria-label="How your payment is shared out">${shown.map((id,i) => `<li><span><i class="sdot" style="background:${colorFor(i)}"></i>${esc(byId(id).name)}</span><b>${money(S.plan[id].amt)}</b></li>`).join("")}${more ? `<li><span>and ${more} more</span><b>${money(on.slice(5).reduce((s,id)=>s+S.plan[id].amt,0))}</b></li>` : ""}</ul>` : `<p class="hint" style="margin-top:8px">Add charities and they'll all be paid from this one card.</p>`}</div>`;
 }
 function payChooser(after, title){
