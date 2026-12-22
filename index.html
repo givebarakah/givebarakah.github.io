@@ -6,174 +6,21 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Barakah: an example prototype of a giving app where one card pays every charity you support.">
 <title>Barakah – one card, every charity</title>
-<style>
-:root{--ink:#17201f;--muted:#55605e;--line:#e4e8e6;--bg:#f6f7f5;--card:#fff;--brand:#0f5c55;--brand2:#e8f2f0;--warn-bg:#fff4d6;--warn-ink:#5c4400;--danger:#a3261b;--danger-bg:#fdecea}
-*{box-sizing:border-box}
-html,body{margin:0}
-body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#e9ecea;color:var(--ink);font-size:15px}
-.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);display:flex;flex-direction:column;position:relative}
-.demo{background:var(--warn-bg);color:var(--warn-ink);font-size:12px;padding:8px 16px;text-align:center}
-main{flex:1;padding-bottom:88px}
-h1{margin:0;font-size:24px}
-h2{margin:0;font-size:18px}
-.top{padding:18px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sub{margin:4px 0 0;color:var(--muted);font-size:13px}
-.card{background:var(--card);border-radius:16px;padding:16px;margin:0 16px 12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
-.totals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.totals .k{font-size:12px;color:var(--muted)}
-.totals .v{font-size:28px;font-weight:700}
-.totals .v.next{color:var(--brand)}
-.totals .s{font-size:12px;color:var(--muted)}
-.totals>div+div{border-left:1px solid var(--line);padding-left:12px}
-.bar{height:10px;border-radius:6px;background:#edf0ee;overflow:hidden;display:flex;margin-top:8px}
-.bar span{display:block;height:100%}
-.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin-top:8px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:5px;vertical-align:-1px}
-.row-between{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--brand);background:#fff;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
-.btn.primary{background:var(--brand);color:#fff}
-.btn.danger{border-color:var(--danger);color:var(--danger)}
-.btn.danger.primary{background:var(--danger);color:#fff}
-.btn.block{width:100%}
-.btn.small{min-height:36px;padding:0 12px;font-size:13px}
-.btn:disabled{opacity:.45;cursor:not-allowed}
-.link{background:none;border:0;color:var(--brand);font:inherit;font-weight:600;cursor:pointer;padding:8px 0;min-height:44px}
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #7cc4bc;outline-offset:2px}
-.notice{margin:0 16px 12px;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.45}
-.notice.info{background:var(--brand2);color:#0b4741}
-.notice.warn{background:var(--warn-bg);color:var(--warn-ink)}
-.notice.danger{background:var(--danger-bg);color:var(--danger)}
-.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:10px;background:#eaf3f1;color:var(--brand);margin:6px 4px 0 0}
-.tag.paused{background:#f1f1ef;color:#55605e}
-.z-scholar{background:#e7f4ea;color:#1c5a2c}
-.z-accepts{background:#eef1fb;color:#2c3f8f}
-.z-none{background:#f1f1ef;color:#55605e}
-.t-Zakat{background:#e7f4ea;color:#1c5a2c}
-.t-Sadaqah{background:#fdf0e3;color:#7a4510}
-/* nav */
-nav.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;height:68px;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5}
-nav.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:var(--muted);text-decoration:none;font-weight:500}
-nav.tabs a svg{width:22px;height:22px}
-nav.tabs a[aria-current="page"]{color:var(--brand);font-weight:700}
-/* find */
-.search{margin:4px 16px 0}
-.search input,.field input,.field select{width:100%;height:44px;border:1px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;background:#fff}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 4px}
-.chip{flex:none;height:36px;padding:0 14px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff}
-.count{padding:6px 16px;font-size:12px;color:var(--muted)}
-ul.list{list-style:none;margin:0;padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
-.row{text-decoration:none;background:var(--card);border-radius:14px;padding:12px;display:flex;gap:12px;align-items:center;cursor:pointer;border:1px solid transparent;width:100%;text-align:left;font:inherit;color:inherit}
-.row:hover{border-color:var(--line)}
-.thumb{flex:none;width:72px;height:48px;border-radius:8px;background:#dfe7e5 center/cover no-repeat;position:relative}
-.thumb.play::after{content:"";position:absolute;left:50%;top:50%;border-left:12px solid #fff;border-top:8px solid transparent;border-bottom:8px solid transparent;transform:translate(-35%,-50%);filter:drop-shadow(0 0 2px rgba(0,0,0,.6))}
-.rname{font-weight:600;font-size:15px;display:block}
-.rmeta{font-size:12px;color:var(--muted);display:block;margin-top:2px}
-/* profile */
-.video{margin:4px 16px 0;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#0d1413 center/cover no-repeat;position:relative}
-.video .play{position:absolute;inset:0;width:100%;border:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.55));color:#fff;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.playicon{width:64px;height:64px;border-radius:32px;background:rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center}
-.playicon::before{content:"";border-left:20px solid var(--brand);border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:6px}
-.video .play span{font-size:13px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.6);padding:0 12px;text-align:center}
-.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.vnote{margin:6px 16px 0;font-size:12px;color:var(--muted)}
-.vnote a,.links a,.zbox a{color:var(--brand);font-weight:600}
-.pbody{padding:14px 16px 8px;display:flex;flex-direction:column;gap:12px}
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.fact{background:#fff;border-radius:12px;padding:10px 12px}
-.fact b{display:block;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.fact span{font-size:14px;font-weight:600}
-.desc{font-size:15px;line-height:1.5;margin:0}
-.links{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
-.zbox{border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px;font-size:13px;line-height:1.4}
-.zbox a{color:inherit}
-.seg{display:flex;gap:8px;flex-wrap:wrap}
-.opt{height:44px;min-width:56px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;cursor:pointer;color:var(--ink)}
-.opt[aria-pressed="true"]{border:2px solid var(--brand);color:var(--brand)}
-.opt:disabled{opacity:.45;cursor:not-allowed}
-.lbl{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
-.hint{margin:0;font-size:12px;color:var(--muted);line-height:1.45}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.field label{font-size:13px;font-weight:600}
-.money{position:relative}
-.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted)}
-.money input{padding-left:28px}
-/* giving */
-.alloc{background:#fff;border-radius:14px;padding:12px 14px;margin:0 16px 8px;display:flex;flex-direction:column;gap:8px}
-.alloc.is-paused{background:#fafbfa;border:1px dashed #c9d0cd}
-.alloc .amt{font-size:18px;font-weight:700;min-width:44px;text-align:right}
-.alloc.is-paused .name,.alloc.is-paused .amt{color:var(--muted)}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-/* switch */
-.switch{width:52px;height:44px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none}
-.switch span{width:44px;height:26px;border-radius:13px;background:#b9c2c0;display:flex;align-items:center;padding:3px}
-.switch span i{width:20px;height:20px;border-radius:10px;background:#fff;display:block;transition:transform .15s}
-.switch[aria-checked="true"] span{background:var(--brand)}
-.switch[aria-checked="true"] span i{transform:translateX(18px)}
-/* activity */
-.coll{background:#fff;border-radius:14px;margin:0 16px 10px;padding:12px 14px}
-.coll summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;min-height:44px;font-weight:600}
-.coll ul{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-direction:column;gap:6px;font-size:13px}
-.coll li{display:flex;justify-content:space-between;gap:8px}
-.coll li.skip{color:var(--muted)}
-/* sheet */
-.scrim{position:fixed;inset:0;background:rgba(15,20,25,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
-.sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:14px 20px 24px;max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
-.sheet .grab{width:40px;height:4px;border-radius:2px;background:#cfd5e2;align-self:center}
-.sheet h2{font-size:19px}
-.prev{background:#f3f7f6;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.prev div{display:flex;justify-content:space-between;gap:8px;font-size:14px}
-.prev b.chg{color:var(--brand)}
-.radio{display:flex;align-items:center;gap:10px;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;font-size:14px;cursor:pointer}
-.radio:has(input:checked){border:2px solid var(--brand)}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-/* toast */
-.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:#17201f;color:#fff;padding:8px 8px 8px 16px;border-radius:12px;font-size:14px;display:none;align-items:center;gap:8px;z-index:30;max-width:92vw}
-.toast.show{display:flex}
-.toast button{background:none;border:0;color:#9fe3d9;font:inherit;font-weight:700;min-height:36px;padding:0 10px;cursor:pointer}
-details.shariah{background:#fff;border-radius:12px;padding:0 14px;margin:0 16px 12px}
-details.shariah summary{min-height:44px;display:flex;align-items:center;font-weight:600;font-size:14px;color:var(--brand);cursor:pointer}
-details.shariah ul{margin:0 0 8px;padding-left:18px;font-size:13px;line-height:1.45;display:flex;flex-direction:column;gap:6px}
-details.shariah .hint{padding-bottom:12px}
-.empty{text-align:center;padding:24px 16px;color:var(--muted)}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.progress{height:8px;border-radius:4px;background:#edf0ee;overflow:hidden;margin-top:8px}
-.progress span{display:block;height:100%;background:#2f8a4a}
-nav.tabs[hidden]{display:none}
-.auth{padding:28px 20px 40px;display:flex;flex-direction:column;gap:12px}
-.hero{text-align:center;padding:12px 0 4px}
-.logo{width:64px;height:64px;border-radius:20px;background:var(--brand);color:#fff;font-size:30px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 12px}
-.perks{list-style:none;padding:0;margin:4px 0 8px;display:flex;flex-direction:column;gap:8px}
-.perks li{background:#fff;border-radius:12px;padding:12px 14px 12px 40px;position:relative;font-size:14px;line-height:1.4}
-.perks li::before{content:"\2713";position:absolute;left:14px;top:12px;color:var(--brand);font-weight:800}
-.avatar{width:56px;height:56px;border-radius:28px;background:var(--brand);color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center;flex:none}
-.payrow{display:flex;align-items:center;gap:12px}
-.payicon{width:46px;height:30px;border-radius:6px;background:#17201f;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;letter-spacing:.04em}
-.payicon.bank{background:#e8f2f0;color:var(--brand)}
-.stack{display:flex;flex-direction:column;gap:8px}
-.choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;font:inherit;color:inherit;cursor:pointer;min-height:64px}
-.choice:hover{border-color:var(--brand)}
-.choice b{display:block}
-.choice .h{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;cursor:pointer}
-.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.vs>div{background:#fff;border-radius:12px;padding:12px;font-size:13px;line-height:1.4}
-.vs b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
-.vs .bad b{color:var(--danger)} .vs .good{outline:2px solid var(--brand)} .vs .good b{color:var(--brand)}
-.vs ul{margin:0;padding-left:16px}
-.split{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
-.split li{display:flex;justify-content:space-between;gap:8px}
-.split li span:first-child{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.flow{display:flex;align-items:center;gap:10px;margin-top:4px}
-.flow .arrow{color:var(--brand);font-weight:800;font-size:18px}
-.check input{width:20px;height:20px;margin-top:1px;flex:none;accent-color:var(--brand)}
-</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f5c55">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Barakah">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
   <div class="demo" role="note">Example prototype, not the final product. No real money moves, and only the test card works. Never enter real card or bank details. Charities are shown as examples; no partnership is implied.</div>
   <main id="main" tabindex="-1"></main>
   <nav class="tabs" aria-label="Main">
+    <div class="navbrand" aria-hidden="true"><i>B</i>Barakah</div>
     <a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Overview</a>
     <a href="#find" data-tab="find"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Find</a>
     <a href="#giving" data-tab="giving"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.5-9.5 9-9.5 9z"/></svg>My giving</a>
@@ -184,59 +31,8 @@ nav.tabs[hidden]{display:none}
 <div class="toast" id="toast" role="status" aria-live="polite"><span id="toastMsg"></span><button id="toastAct" hidden></button></div>
 <div id="sheetHost"></div>
 
+<script src="charities.js"></script>
 <script>
-/* ======================= Charity data (verified Dec 2026) ======================= */
-const CHARITIES = [
-  {id:"tcf", name:"The Citizens Foundation (UK)", number:"1087864", region:"Pakistan", cause:"Education",
-   desc:"Raises money for The Citizens Foundation, which runs more than 2,000 low-cost school units for children from Pakistan's poorest urban and rural communities. Its schools are staffed by women teachers and principals.",
-   site:"https://www.tcf-uk.org", zakat:{"status": "scholar", "note": "Shariah adviser certifies its Zakat process (wakala model, for pupils' education).", "url": "https://www.tcf-uk.org/?p=178905"}, video:{type:"yt", id:"ZgHLmo5wnH0", title:"The Citizens Foundation – Introduction"}},
-  {id:"edhi", name:"Edhi International Foundation UK", number:"1015408", region:"Pakistan", cause:"Health & welfare",
-   desc:"Collects donations in the UK for the Edhi Foundation in Pakistan, which runs ambulances, maternity homes, free kitchens, orphanages and homes for older people.",
-   site:"https://www.edhiuk.org", zakat:{"status": "accepts", "note": "Accepts Zakat; we could not find a published scholar-reviewed policy.", "url": null}, video:{type:"ytlist", id:"UUOJ25IdnQQJNw9c_wNLOppg", title:"Latest videos from the Edhi Foundation"}},
-  {id:"read", name:"READ Foundation", number:"1160256", region:"Pakistan", cause:"Education",
-   desc:"Rural Education And Development: builds and runs schools in poor rural areas, mainly in Pakistan and Azad Kashmir, and pays for orphaned children to go to school.",
-   site:"https://readfoundation.org.uk", zakat:{"status": "scholar", "note": "Zakat fund reviewed by Alhamd Shariah Advisory (2025).", "url": "https://readfoundation.org/wp-content/uploads/2026/02/Shariah-Report-For-READ-FOUNDATION-2026.pdf"}, video:{type:"yt", id:"bl60HoPzYCE", title:"READ Foundation – Transforming Lives Through Education"}},
-  {id:"akhuwat", name:"Akhuwat (UK) Trust", number:"1136317", region:"Pakistan", cause:"Poverty",
-   desc:"Supports Akhuwat in Pakistan, which gives interest-free small loans so families can start or grow a business and work their way out of poverty.",
-   site:"https://akhuwatuk.org", zakat:{"status": "accepts", "note": "Accepts Zakat and Sadaqah for interest-free (Qarz-e-Hasna) loans; we could not find a published scholar-reviewed Zakat policy.", "url": "https://akhuwatuk.org"}, video:{type:"yt", id:"TrzvzewBf34", title:"The Story of Akhuwat and Dr Amjad Saqib", thirdParty:true}},
-  {id:"brac", name:"BRAC Europe (formerly BRAC UK)", number:"1115482", region:"Bangladesh", cause:"Poverty",
-   desc:"The UK and European arm of BRAC, founded in Bangladesh in 1972. Known for its 'Graduation' programme, which helps the poorest families build a steady income.",
-   site:"https://bracuk.net", zakat:{"status": "none", "note": "No Zakat policy found. Give as Sadaqah only.", "url": null}, video:{type:"yt", id:"Za6-KyAg21Q", title:"The graduation approach: ending ultra poverty"}},
-  {id:"friendship", name:"Friendship International UK", number:"1189960", region:"Bangladesh", cause:"Health & education",
-   desc:"Supports Friendship in Bangladesh, which runs floating hospitals, schools and disaster help for remote river-island communities.",
-   site:"https://friendship.ngo/uk/", zakat:{"status": "none", "note": "No Zakat policy found. Give as Sadaqah only.", "url": null}, video:{type:"yt", id:"NErNM-3CVP0", title:"Runa Khan on Friendship's work"}},
-  {id:"muslimaid", name:"Muslim Aid", number:"1176462", region:"Bangladesh", cause:"Relief & development",
-   desc:"A UK relief and development charity working since 1985. Its Bangladesh office, opened after the 1991 cyclone, runs community hospitals and projects that help villages prepare for floods and storms.",
-   site:"https://www.muslimaid.org", zakat:{"status": "scholar", "note": "Zakat policy approved by scholars of the Islamic Council of Europe.", "url": "https://muslimaid.org/appeals/zakat"}, video:{type:"yt", id:"RCCcwCcEvac", title:"An Introduction to Muslim Aid"}},
-  {id:"brt", name:"Bangladesh Regeneration Trust UK", number:"1137016", region:"Bangladesh", cause:"Education & livelihoods",
-   desc:"A small London-based charity, first set up for Biswanath in Sylhet. Funds education, livelihood support and health projects in parts of Bangladesh, and community work in London.",
-   site:"https://www.brt-uk.org", zakat:{"status": "none", "note": "No Zakat policy found. Give as Sadaqah only.", "url": null}, video:null},
-  {id:"map", name:"Medical Aid for Palestinians", number:"1045315", region:"Middle East", cause:"Health",
-   desc:"Works for the health and dignity of Palestinians in Gaza, the West Bank and Lebanon, supporting local health workers, hospitals and emergency care.",
-   site:"https://www.map.org.uk", zakat:{"status": "accepts", "note": "Accepts Zakat for medicines and medical supplies under its 100% Zakat policy.", "url": "https://map.org.uk/ways-to-give/donate-zakat"}, video:{type:"vimeo", id:"66723992", title:"Safe Delivery Programme (Gaza)"}},
-  {id:"afh", name:"Action For Humanity (Syria Relief)", number:"1154881", region:"Middle East", cause:"Relief & health",
-   desc:"Started in 2011 by UK-based Syrian doctors as Syria Relief. Runs medical, education, food and shelter projects in Syria and other crisis areas.",
-   site:"https://actionforhumanity.org", zakat:{"status": "scholar", "note": "Uses a Zakat policy adopted from Islamic Relief's scholar-reviewed policy.", "url": "https://actionforhumanity.org/zakat"}, video:{type:"yt", id:"Gv54vGmwKAA", title:"We are Action For Humanity"}},
-  {id:"hihfad", name:"Hand in Hand for Aid and Development", number:"1176805", region:"Middle East", cause:"Relief & recovery",
-   desc:"Founded by two British-born Syrians. Provides medical care, clean water and sanitation, and rebuilding projects inside Syria.",
-   site:"https://hihfad.org", zakat:{"status": "none", "note": "Zakat policy not confirmed. Give as Sadaqah only for now.", "url": null}, video:{type:"yt", id:"16pvpzJb7xA", title:"Recovery and rebuilding projects in Syria"}},
-  {id:"humanappeal", name:"Human Appeal", number:"1154288", region:"Middle East", cause:"Relief & development",
-   desc:"Began in a flat in Manchester and now delivers emergency aid and long-term projects in places including Syria, Yemen, Palestine and Pakistan.",
-   site:"https://humanappeal.org.uk", zakat:{"status": "scholar", "note": "Scholar-verified Zakat policy; 100% of Zakat reaches the cause, with Gift Aid.", "url": "https://humanappeal.org.uk/appeals/zakat"}, video:{type:"yt", id:"vAsRAZSEepg", title:"30 years of changing lives"}},
-  {id:"ir", name:"Islamic Relief Worldwide", number:"328158", region:"UK & worldwide", cause:"Relief & development",
-   desc:"Founded in Birmingham in 1984. Responds to disasters and runs long-term work on water, education, health and income in around 40 countries.",
-   site:"https://www.islamic-relief.org.uk", zakat:{"status": "scholar", "note": "Zakat policy ratified by an independent Zakat Advisory Board of scholars.", "url": "https://islamic-relief.org/zakat-policy/"}, video:{type:"yt", id:"UGwRNlk9vcQ", title:"Who We Are – Islamic Relief"}},
-  {id:"muslimhands", name:"Muslim Hands", number:"1105056", region:"UK & worldwide", cause:"Relief & development",
-   desc:"A Nottingham-based charity set up in 1993. Works on emergency appeals, water wells, orphan support, schools and health care in over 30 countries.",
-   site:"https://muslimhands.org.uk", zakat:{"status": "scholar", "note": "Scholar-approved Zakat policy; Zakat is ring-fenced for eligible projects.", "url": "https://muslimhands.org.uk/zakat"}, video:{type:"ytlist", id:"UUYLIJ3PJcJSO11eQxAMfmtA", title:"Latest videos from Muslim Hands"}},
-  {id:"uwt", name:"Ummah Welfare Trust", number:"1000851", region:"UK & worldwide", cause:"Relief & development",
-   desc:"Registered as Amanat Charity Trust. Provides food, water, shelter, healthcare and education for families in need in many countries.",
-   site:"https://uwt.org", zakat:{"status": "accepts", "note": "Keeps Zakat, Sadaqah and Lillah funds separate, with a 100% donation policy.", "url": "https://uwt.org/about-us/"}, video:{type:"yt", id:"Kr_kG-1ZBuc", title:"Ummah Welfare Trust relief efforts"}},
-  {id:"nzf", name:"National Zakat Foundation", number:"1153719", region:"UK & worldwide", cause:"Poverty (UK)",
-   desc:"Collects Zakat from Muslims in the UK and gives it to Muslims in hardship here in the UK, as grants for essentials, housing, work and education.",
-   site:"https://nzf.org.uk", zakat:{"status": "scholar", "note": "Zakat policy certified by the Islamic Shari'a Council and the Centre for Religious Rulings & Mediation. Given to Muslims in the UK.", "url": "https://nzf.org.uk/about-nzf/policies/"}, video:{type:"yt", id:"TUhULFuB6dU", title:"Zakat in the UK – National Zakat Foundation"}}
-];
-
 /* ======================= State ======================= */
 const KEY = "kindly.v1"; /* storage key kept so saved plans still load */
 const REGIONS = ["All","Accepts Zakat","Education","Health","Poverty","Emergency relief"];
@@ -316,7 +112,7 @@ function sheet({title, html, confirm, confirmClass="primary", onConfirm, onMount
 let findRegion = "All", findQuery = "";
 function route(){
   const [view, arg] = (location.hash.slice(1) || "overview").split("/");
-  const nav = document.querySelector("nav.tabs"); nav.hidden = !ME;
+  const nav = document.querySelector("nav.tabs"); nav.hidden = !ME; document.body.classList.toggle("signed-in", !!ME);
   if (!ME){ ({signup, signin}[view] || welcome)(); window.scrollTo(0,0); return; }
   if (["welcome","signup","signin"].includes(view)){ location.hash = "#overview"; return; }
   document.querySelectorAll("nav.tabs a").forEach(a => a.toggleAttribute("aria-current", false));
@@ -576,7 +372,7 @@ function welcome(){
       <li>Zakat and Sadaqah kept separate</li></ul>
     <a class="btn primary block" href="#signup">Create an account</a>
     <a class="btn block" href="#signin">I already have an account</a>
-    <p class="hint">This example keeps your account in this browser only. Please don't use real card or bank details.</p>`);
+    <p class="hint">This example keeps your account in this browser only. Please don't use real card or bank details. You can install Barakah as an app from your profile.</p>`);
 }
 function signup(){
   authShell(`<a class="link" href="#welcome">‹ Back</a><h1>Create your account</h1><p class="sub">It takes a few seconds.</p>
@@ -718,6 +514,7 @@ function profile(){
     <p class="hint" style="margin-bottom:10px">Barakah does not calculate Zakat. Use a calculator from a trusted charity or ask a scholar.</p>
     <button class="btn block" type="submit">Save Zakat tracker</button>
   </form>
+  ${installCard()}
   ${shariahPanel()}
   <div class="card"><h2 style="margin-bottom:6px">Your account</h2><p class="hint" style="margin-bottom:10px">Your account is stored only in this browser. Only the test card is accepted, and no real money moves.</p>
     <button class="btn block" id="signOut">Sign out</button>
@@ -740,11 +537,28 @@ function profile(){
     if (v < t.saved){ $("#lerr").innerHTML = `<div class="notice warn" style="margin:0 0 12px">Your plan is ${money(t.saved)}, which is more than ${money(v)}. Lower or remove some gifts first, then lower your limit.</div>`; return; }
     S.limit = v; if (d !== S.day){ S.day = d; S.nextDate = firstCollection(d); } rerender(); toast("Settings saved"); };
   $("#zForm").onsubmit = e => { e.preventDefault(); S.zakatDue = Math.max(0, Math.round(Number($("#zdue").value) || 0)); S.zakatStart = $("#zstart").value || iso(new Date()); rerender(); toast("Zakat tracker saved"); };
+  const ia = $("#installApp"); if (ia) ia.onclick = async () => { installEvt.prompt(); await installEvt.userChoice; installEvt = null; route(); };
   $("#signOut").onclick = () => { signOut(); toast("Signed out"); };
   $("#reset").onclick = () => sheet({title:"Delete your account?", confirm:"Delete account", confirmClass:"danger primary",
     html:`<p class="hint">This removes your account, plan, activity and payment method from this browser. It can't be undone.</p>`,
     onConfirm(){ delete ACC[ME.email]; ME = null; S = null; save(); signOut(); toast("Account deleted"); }});
 }
+
+/* ======================= Install as an app ======================= */
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (ME && location.hash === "#profile") route(); });
+window.addEventListener("appinstalled", () => { installEvt = null; toast("Barakah is installed. Open it from your apps."); });
+const isInstalled = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function installCard(){
+  if (isInstalled()) return `<div class="card wide"><h2 style="margin-bottom:6px">Barakah app</h2><p class="hint">You're using the installed app.</p></div>`;
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return `<div class="card wide"><h2 style="margin-bottom:6px">Get the Barakah app</h2>
+    <p class="hint" style="margin-bottom:10px">Install Barakah on your phone or laptop. It gets its own icon and opens in its own window, like any other app.</p>
+    ${installEvt ? `<button class="btn primary block" id="installApp">Install Barakah</button>`
+      : ios ? `<p class="hint"><b>On iPhone or iPad:</b> open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>.</p>`
+      : `<p class="hint"><b>On a laptop:</b> in Chrome or Edge, click the install icon at the right of the address bar.<br><b>On Android:</b> open the browser menu and tap <b>Install app</b> or <b>Add to Home screen</b>.</p>`}</div>`;
+}
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 
 route();
 </script>
