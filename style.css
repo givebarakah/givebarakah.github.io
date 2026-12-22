@@ -191,8 +191,8 @@ nav.tabs[hidden]{display:none}
 }
 
 /* ---- screens from the design canvas ---- */
-.seg{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin-top:12px}
-.seg span{display:block;min-width:4px}
+.splitbar{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin-top:12px}
+.splitbar span{display:block;min-width:4px}
 .sdot{display:inline-block;width:9px;height:9px;border-radius:5px;margin-right:8px;vertical-align:0}
 .planbar{position:sticky;bottom:76px;margin:0 16px 12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 20px rgba(0,0,0,.08);z-index:3}
 .sample{flex:none;font-size:11px;font-weight:700;color:var(--warn-ink);background:var(--warn-bg);padding:4px 8px;border-radius:8px}
@@ -259,10 +259,10 @@ main>*:nth-child(2),.auth>*:nth-child(2){animation-delay:.05s} main>*:nth-child(
 main>*:nth-child(4),.auth>*:nth-child(4){animation-delay:.15s} main>*:nth-child(5),.auth>*:nth-child(5){animation-delay:.2s}
 main>*:nth-child(6),.auth>*:nth-child(6){animation-delay:.25s} main>*:nth-child(n+7),.auth>*:nth-child(n+7){animation-delay:.3s}
 ul.list>li{animation:rise .4s cubic-bezier(.2,.7,.2,1) both}
-.bar span,.seg span,.progress span,.rank em{transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1) .15s both}
+.bar span,.splitbar span,.progress span,.rank em{transform-origin:left;animation:grow .9s cubic-bezier(.2,.7,.2,1) .15s both}
 .scrim{animation:fade .2s both}.sheet{animation:sheetup .28s cubic-bezier(.2,.8,.2,1) both}
 .toast.show{animation:sheetup .25s both}
-body.quiet main>*,body.quiet .auth>*,body.quiet ul.list>li,body.quiet .bar span,body.quiet .seg span,body.quiet .progress span,body.quiet .rank em{animation:none}
+body.quiet main>*,body.quiet .auth>*,body.quiet ul.list>li,body.quiet .bar span,body.quiet .splitbar span,body.quiet .progress span,body.quiet .rank em{animation:none}
 .btn,.row,.choice,.chip,.opt{transition:transform .15s,box-shadow .15s,background .15s,border-color .15s}
 .btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 12px rgba(15,92,85,.18)}
 .row:hover,.choice:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(0,0,0,.06)}
